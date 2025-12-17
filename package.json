@@ -1,0 +1,53 @@
+{
+  "name": "next-sanity-shopify-starter",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.2.2",
+    "@mux/mux-player-react": "^3.10.1",
+    "@next/third-parties": "^16.0.10",
+    "@portabletext/react": "^5.0.0",
+    "@radix-ui/react-checkbox": "^1.3.3",
+    "@radix-ui/react-label": "^2.1.8",
+    "@radix-ui/react-navigation-menu": "^1.2.14",
+    "@radix-ui/react-radio-group": "^1.3.8",
+    "@radix-ui/react-select": "^2.2.6",
+    "@radix-ui/react-slot": "^1.2.4",
+    "@sanity/assist": "^5.0.2",
+    "@sanity/image-url": "^2.0.2",
+    "@sanity/vision": "^4.20.3",
+    "@shopify/hydrogen-react": "^2025.7.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.556.0",
+    "next": "16.0.9",
+    "next-sanity": "^11.6.10",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-hook-form": "^7.68.0",
+    "sanity": "^4.20.3",
+    "sanity-plugin-asset-source-unsplash": "^4.0.1",
+    "sanity-plugin-media": "^4.1.0",
+    "sanity-plugin-mux-input": "^2.12.0",
+    "styled-components": "^6.1.14",
+    "tailwind-merge": "^3.4.0",
+    "zod": "^4.1.13",
+    "zustand": "^5.0.9"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.0.7",
+    "tailwindcss": "^4",
+    "typescript": "5.9.3"
+  }
+}
