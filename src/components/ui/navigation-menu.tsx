@@ -6,7 +6,7 @@ import { cva } from "class-variance-authority";
 import { ChevronDownIcon } from "@/components/icons";
 
 const navigationMenuTriggerStyle = cva(
-  "group inline-flex h-9 w-max items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors hover:bg-[var(--surface)] hover:text-[var(--foreground)] focus:bg-[var(--surface)] focus:text-[var(--foreground)] focus:outline-none disabled:pointer-events-none disabled:opacity-50 data-[active]:bg-[var(--surface)]/50 data-[state=open]:bg-[var(--surface)]/50 text-[var(--foreground-muted)]"
+  "group inline-flex w-max items-center justify-center transition-colors focus:outline-none disabled:pointer-events-none disabled:opacity-50"
 );
 
 const NavigationMenu = React.forwardRef<
@@ -74,9 +74,9 @@ const NavigationMenuViewport = React.forwardRef<
   React.ElementRef<typeof NavigationMenuPrimitive.Viewport>,
   React.ComponentPropsWithoutRef<typeof NavigationMenuPrimitive.Viewport>
 >(({ className, ...props }, ref) => (
-  <div className="absolute top-full left-1/2 -translate-x-1/2 flex justify-center perspective-[2000px]">
+  <div className="absolute top-full left-0 flex justify-start">
     <NavigationMenuPrimitive.Viewport
-      className={`origin-top relative mt-1.5 h-[var(--radix-navigation-menu-viewport-height)] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--background)] shadow-2xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-90 md:w-[var(--radix-navigation-menu-viewport-width)] ${className || ""}`}
+      className={`origin-top relative mt-2 h-[var(--radix-navigation-menu-viewport-height)] w-full overflow-hidden border-[3px] border-black bg-white shadow-[6px_6px_0_0_#000] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-90 md:w-[var(--radix-navigation-menu-viewport-width)] ${className || ""}`}
       ref={ref}
       {...props}
     />

@@ -5,6 +5,7 @@ export {
   heroSplit,
   heroVideo,
   heroMinimal,
+  heroTabbedSlider,
 } from "./hero";
 
 // Features modules

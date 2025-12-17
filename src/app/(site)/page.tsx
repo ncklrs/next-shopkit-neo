@@ -11,16 +11,16 @@ const isPlaceholder = () =>
 export async function generateMetadata() {
   if (isPlaceholder()) {
     return {
-      title: "LUX - Curated Luxury",
-      description: "Discover exceptional pieces curated for the discerning eye",
+      title: "NeoShop - Bold E-Commerce",
+      description: "Discover bold designs and exceptional products",
     };
   }
 
   const page = await getHomepage();
 
   return {
-    title: page?.seo?.title || page?.title || "LUX - Curated Luxury",
-    description: page?.seo?.description || "Discover exceptional pieces curated for the discerning eye",
+    title: page?.seo?.title || page?.title || "NeoShop - Bold E-Commerce",
+    description: page?.seo?.description || "Discover bold designs and exceptional products",
   };
 }
 
@@ -41,7 +41,7 @@ export default async function Home() {
         <main className="min-h-screen flex items-center justify-center">
           <div className="text-center max-w-lg mx-auto px-4">
             <h1 className="display-lg mb-4">
-              Welcome to <span className="font-serif text-[var(--gold)]">LUX</span>
+              Welcome to <span className="font-sans font-black text-[#FF6B6B]">NeoShop</span>
             </h1>
             <p className="body-lg mb-8">
               No homepage has been configured yet. Go to the Sanity Studio to:

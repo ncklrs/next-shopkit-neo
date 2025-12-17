@@ -554,3 +554,162 @@ export const heroMinimal = defineType({
     }),
   },
 });
+
+export const heroTabbedSlider = defineType({
+  name: "heroTabbedSlider",
+  title: "Hero - Tabbed Slider",
+  type: "object",
+  description: "A hero section with tabbed slides, each with its own heading, image, and CTA",
+  fields: [
+    defineField({
+      name: "tabs",
+      title: "Slides",
+      type: "array",
+      validation: (Rule) => Rule.required().min(1),
+      of: [
+        {
+          type: "object",
+          name: "tabSlide",
+          title: "Slide",
+          fields: [
+            defineField({
+              name: "label",
+              title: "Tab Label",
+              type: "string",
+              description: "Text displayed on the tab button",
+              validation: (Rule) => Rule.required(),
+            }),
+            defineField({
+              name: "badge",
+              title: "Badge",
+              type: "string",
+              description: "Optional badge text displayed above the heading",
+            }),
+            defineField({
+              name: "heading",
+              title: "Heading",
+              type: "string",
+              validation: (Rule) => Rule.required(),
+            }),
+            defineField({
+              name: "headingHighlight",
+              title: "Heading Highlight",
+              type: "string",
+              description: "Text displayed above the main heading in accent color",
+            }),
+            defineField({
+              name: "subheading",
+              title: "Subheading",
+              type: "text",
+              rows: 2,
+            }),
+            defineField({
+              name: "cta",
+              title: "Call to Action",
+              type: "object",
+              fields: [
+                defineField({
+                  name: "label",
+                  title: "Button Text",
+                  type: "string",
+                }),
+                defineField({
+                  name: "href",
+                  title: "Link",
+                  type: "string",
+                }),
+              ],
+            }),
+            defineField({
+              name: "image",
+              title: "Image",
+              type: "image",
+              options: {
+                hotspot: true,
+              },
+              fields: [
+                defineField({
+                  name: "alt",
+                  title: "Alt Text",
+                  type: "string",
+                }),
+              ],
+            }),
+            defineField({
+              name: "accentColor",
+              title: "Accent Color",
+              type: "string",
+              description: "Background color for the text area",
+              options: {
+                list: [
+                  { title: "Blue", value: "#1E40AF" },
+                  { title: "Coral", value: "#FF6B6B" },
+                  { title: "Violet", value: "#9B8CFF" },
+                  { title: "Cyan", value: "#00D4FF" },
+                  { title: "Yellow", value: "#FFE566" },
+                  { title: "Black", value: "#000000" },
+                ],
+              },
+              initialValue: "#1E40AF",
+            }),
+            defineField({
+              name: "backgroundColor",
+              title: "Slide Background Color",
+              type: "string",
+              options: {
+                list: [
+                  { title: "Cream", value: "#FFF9F0" },
+                  { title: "White", value: "#FFFFFF" },
+                  { title: "Gray", value: "#F5F5F5" },
+                ],
+              },
+              initialValue: "#FFF9F0",
+            }),
+          ],
+          preview: {
+            select: { title: "label", subtitle: "heading" },
+            prepare: ({ title, subtitle }) => ({
+              title: title || "Slide",
+              subtitle: subtitle || "",
+            }),
+          },
+        },
+      ],
+    }),
+    defineField({
+      name: "autoPlay",
+      title: "Auto Play",
+      type: "boolean",
+      description: "Automatically cycle through slides",
+      initialValue: true,
+    }),
+    defineField({
+      name: "autoPlayInterval",
+      title: "Auto Play Interval (ms)",
+      type: "number",
+      description: "Time between slide transitions in milliseconds",
+      initialValue: 5000,
+      hidden: ({ parent }) => !parent?.autoPlay,
+    }),
+    defineField({
+      name: "backgroundColor",
+      title: "Default Background Color",
+      type: "string",
+      options: {
+        list: [
+          { title: "Cream", value: "#FFF9F0" },
+          { title: "White", value: "#FFFFFF" },
+          { title: "Gray", value: "#F5F5F5" },
+        ],
+      },
+      initialValue: "#FFF9F0",
+    }),
+  ],
+  preview: {
+    select: { tabs: "tabs" },
+    prepare: ({ tabs }) => ({
+      title: `Tabbed Slider (${tabs?.length || 0} slides)`,
+      subtitle: "Hero - Tabbed Slider",
+    }),
+  },
+});

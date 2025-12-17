@@ -110,7 +110,7 @@ export function Footer({ settings }: FooterProps) {
         <div className="footer-grid">
           <div className="footer-brand">
             <LuxLogo className="mb-6" />
-            <p className="text-[var(--foreground-muted)] mb-6">
+            <p className="footer-brand-description mb-6">
               {description || "The modern platform for building exceptional digital experiences."}
             </p>
             <div className="flex gap-4">
@@ -119,11 +119,11 @@ export function Footer({ settings }: FooterProps) {
                   <a
                     key={index}
                     href={social.url}
-                    className="text-[var(--foreground-subtle)] hover:text-[var(--gold)] transition-colors duration-300 capitalize"
+                    className="footer-social-link capitalize"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {social.platform}
+                    {social.platform.slice(0, 2)}
                   </a>
                 ))
               ) : (
@@ -131,9 +131,9 @@ export function Footer({ settings }: FooterProps) {
                   <a
                     key={social}
                     href="#"
-                    className="text-[var(--foreground-subtle)] hover:text-[var(--gold)] transition-colors duration-300"
+                    className="footer-social-link"
                   >
-                    {social}
+                    {social.slice(0, 2)}
                   </a>
                 ))
               )}
@@ -162,14 +162,14 @@ export function Footer({ settings }: FooterProps) {
         </div>
 
         <div className="footer-bottom">
-          <p className="text-xs tracking-wide">{copyrightText ? `© ${currentYear} ${copyrightText}` : `© ${currentYear} LUX. All rights reserved.`}</p>
+          <p className="footer-copyright">{copyrightText ? `© ${currentYear} ${copyrightText}` : `© ${currentYear} NeoShop. All rights reserved.`}</p>
           <div className="flex items-center gap-6">
             {bottomLinks.length > 0 ? (
               bottomLinks.map((link, index) => (
                 <Link
                   key={index}
                   href={getHref(link)}
-                  className="hover:text-[var(--gold)] transition-colors duration-300"
+                  className="font-bold text-sm uppercase hover:translate-x-[1px] hover:translate-y-[1px] transition-transform duration-150"
                   target={link.linkType === "external" ? "_blank" : undefined}
                 >
                   {link.label}
@@ -177,10 +177,10 @@ export function Footer({ settings }: FooterProps) {
               ))
             ) : (
               <>
-                <Link href="#" className="hover:text-[var(--gold)] transition-colors duration-300">
+                <Link href="#" className="font-bold text-sm uppercase hover:translate-x-[1px] hover:translate-y-[1px] transition-transform duration-150">
                   Privacy Policy
                 </Link>
-                <Link href="#" className="hover:text-[var(--gold)] transition-colors duration-300">
+                <Link href="#" className="font-bold text-sm uppercase hover:translate-x-[1px] hover:translate-y-[1px] transition-transform duration-150">
                   Terms of Service
                 </Link>
               </>

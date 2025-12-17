@@ -26,6 +26,8 @@ export default async function SiteLayout({
   return (
     <>
       <Navigation settings={settings ?? undefined} />
+      {/* Spacer to account for fixed navigation */}
+      <div className="h-[var(--nav-height)]" />
       {children}
       <Footer settings={settings ?? undefined} />
     </>

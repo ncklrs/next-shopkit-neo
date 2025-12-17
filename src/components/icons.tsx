@@ -856,17 +856,18 @@ export function ClockIcon(props: IconProps) {
   );
 }
 
-// Logo component - LUX editorial luxury branding
-export function LuxLogo({ className = "" }: { className?: string }) {
+// Logo component - NeoShop neobrutalism branding
+export function NeoShopLogo({ className = "" }: { className?: string }) {
   return (
     <div className={`flex items-center ${className}`}>
-      <span className="font-serif text-2xl font-light tracking-[0.25em] uppercase text-[var(--foreground)]">
-        LUX
+      <span className="font-sans text-xl font-black tracking-tight uppercase text-black">
+        Neo<span className="text-[#FF6B6B]">Shop</span>
       </span>
     </div>
   );
 }
 
 // Legacy aliases for backwards compatibility
-export const MaisonLogo = LuxLogo;
-export const AuroraLogo = LuxLogo;
+export const LuxLogo = NeoShopLogo;
+export const MaisonLogo = NeoShopLogo;
+export const AuroraLogo = NeoShopLogo;

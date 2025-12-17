@@ -7,6 +7,21 @@ import Image from "next/image";
 import { urlFor } from "@/lib/sanity";
 
 // ============================================================================
+// NEOBRUTALISM COLOR PALETTE
+// ============================================================================
+
+const colors = {
+  yellow: "#FFE566",
+  coral: "#FF6B6B",
+  violet: "#9B8CFF",
+  cyan: "#00D4FF",
+  cream: "#FFF9F0",
+  gray: "#F5F5F5",
+};
+
+const accentColors = [colors.yellow, colors.coral, colors.violet, colors.cyan];
+
+// ============================================================================
 // TYPE DEFINITIONS
 // ============================================================================
 
@@ -91,7 +106,6 @@ export interface TimelineProps {
   title?: string;
   subtitle?: string;
   events?: TimelineEvent[];
-  // Sanity field names
   badge?: string;
   heading?: string;
   headingHighlight?: string;
@@ -120,9 +134,13 @@ const SectionHeader = ({
   if (!title && !subtitle) return null;
 
   return (
-    <div className={`section-header ${className}`}>
-      {title && <h2 className="display-lg mb-4">{title}</h2>}
-      {subtitle && <p className="body-lg">{subtitle}</p>}
+    <div className={`text-center mb-12 ${className}`}>
+      {title && (
+        <h2 className="text-4xl md:text-5xl font-black tracking-tight text-black mb-4">
+          {title}
+        </h2>
+      )}
+      {subtitle && <p className="text-lg text-gray-700">{subtitle}</p>}
     </div>
   );
 };
@@ -131,20 +149,20 @@ const SectionHeader = ({
 const portableTextComponents = {
   block: {
     normal: ({ children }: any) => (
-      <p className="text-[var(--foreground-muted)] leading-relaxed mb-4">{children}</p>
+      <p className="text-gray-700 leading-relaxed mb-4">{children}</p>
     ),
     h3: ({ children }: any) => (
-      <h3 className="heading-md mt-6 mb-3">{children}</h3>
+      <h3 className="text-xl font-bold text-black mt-6 mb-3">{children}</h3>
     ),
     h4: ({ children }: any) => (
-      <h4 className="heading-sm mt-4 mb-2">{children}</h4>
+      <h4 className="text-lg font-bold text-black mt-4 mb-2">{children}</h4>
     ),
   },
   marks: {
     link: ({ children, value }: any) => (
       <a
         href={value.href}
-        className="text-[var(--gold)] hover:text-[var(--gold-dark)] transition-colors underline"
+        className="text-black font-bold underline decoration-[3px] decoration-[#FFE566] underline-offset-2 hover:decoration-[#FF6B6B] transition-colors"
         target={value.blank ? "_blank" : undefined}
         rel={value.blank ? "noopener noreferrer" : undefined}
       >
@@ -152,40 +170,46 @@ const portableTextComponents = {
       </a>
     ),
     strong: ({ children }: any) => (
-      <strong className="font-semibold text-[var(--foreground)]">{children}</strong>
+      <strong className="font-bold text-black">{children}</strong>
     ),
   },
   list: {
     bullet: ({ children }: any) => (
-      <ul className="list-disc list-inside space-y-2 mb-4 text-[var(--foreground-muted)]">{children}</ul>
+      <ul className="space-y-2 mb-4 text-gray-700">{children}</ul>
     ),
     number: ({ children }: any) => (
-      <ol className="list-decimal list-inside space-y-2 mb-4 text-[var(--foreground-muted)]">{children}</ol>
+      <ol className="list-decimal list-inside space-y-2 mb-4 text-gray-700">{children}</ol>
     ),
   },
 };
 
-// Simple icon renderer (you can extend this based on your icon system)
-const renderIcon = (iconName?: string) => {
+// Simple icon renderer
+const renderIcon = (iconName?: string, index: number = 0) => {
   if (!iconName) return null;
+  const color = accentColors[index % accentColors.length];
 
-  // For now, return a placeholder circle with the icon name
-  // In production, you'd map icon names to actual icon components
   return (
-    <div className="w-6 h-6 rounded-full bg-[var(--gold-light)] flex items-center justify-center text-xs text-[var(--gold-dark)] font-medium">
+    <div
+      className="w-8 h-8 border-[2px] border-black flex items-center justify-center text-sm font-bold text-black"
+      style={{ backgroundColor: color }}
+    >
       {iconName.charAt(0).toUpperCase()}
     </div>
   );
 };
 
-const getBackgroundStyle = (backgroundColor?: string) => {
+const getBackgroundStyle = (backgroundColor?: string): string => {
   switch (backgroundColor) {
     case "muted":
-      return { backgroundColor: "var(--background-warm)" };
+    case "secondary":
+      return colors.cream;
     case "accent":
-      return { backgroundColor: "var(--background-cream)" };
+    case "tertiary":
+      return colors.yellow;
+    case "white":
+      return "#FFFFFF";
     default:
-      return undefined;
+      return colors.gray;
   }
 };
 
@@ -208,7 +232,6 @@ export function Tabs({
 
   const isVertical = variant === "vertical";
 
-  // Keyboard navigation scoped to tablist focus
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       const isHorizontalNav = !isVertical;
@@ -242,32 +265,32 @@ export function Tabs({
   const getTabButtonClass = (index: number) => {
     const isActive = activeTab === index;
     const baseClass =
-      "transition-all duration-[var(--transition-base)] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]";
+      "transition-all duration-200 font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2";
 
     switch (variant) {
       case "pills":
-        return `${baseClass} px-6 py-3 rounded-full ${
+        return `${baseClass} px-6 py-3 border-[3px] border-black ${
           isActive
-            ? "bg-[var(--gold)] text-white shadow-lg shadow-[var(--gold)]/30"
-            : "bg-[var(--surface)] text-[var(--foreground-muted)] border border-[var(--border)] hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)] hover:border-[var(--border-hover)]"
+            ? "bg-[#FFE566] text-black shadow-[4px_4px_0_0_#000] translate-x-[-2px] translate-y-[-2px]"
+            : "bg-white text-black hover:bg-[#F5F5F5] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[4px_4px_0_0_#000]"
         }`;
       case "underline":
-        return `${baseClass} px-4 py-3 border-b-2 ${
+        return `${baseClass} px-4 py-3 border-b-[4px] uppercase tracking-wider text-sm ${
           isActive
-            ? "border-[var(--gold)] text-[var(--foreground)]"
-            : "border-transparent text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:border-[var(--border-hover)]"
+            ? "border-black text-black"
+            : "border-transparent text-gray-500 hover:text-black hover:border-gray-300"
         }`;
       case "vertical":
-        return `${baseClass} px-6 py-4 rounded-lg text-left w-full ${
+        return `${baseClass} px-6 py-4 text-left w-full border-l-[4px] ${
           isActive
-            ? "bg-[var(--gold)]/10 text-[var(--foreground)] border-l-2 border-[var(--gold)]"
-            : "bg-[var(--surface)] text-[var(--foreground-muted)] border-l-2 border-transparent hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]"
+            ? "bg-[#FFE566] text-black border-black"
+            : "bg-white text-gray-700 border-transparent hover:bg-[#F5F5F5] hover:border-gray-300"
         }`;
       default:
-        return `${baseClass} px-6 py-3 rounded-lg ${
+        return `${baseClass} px-6 py-3 border-[3px] border-black uppercase tracking-wider text-sm ${
           isActive
-            ? "bg-[var(--surface-elevated)] text-[var(--foreground)] border border-[var(--border-hover)]"
-            : "bg-transparent text-[var(--foreground-muted)] border border-[var(--border)] hover:bg-[var(--surface)] hover:text-[var(--foreground)] hover:border-[var(--border-hover)]"
+            ? "bg-black text-white"
+            : "bg-white text-black hover:bg-[#FFE566]"
         }`;
     }
   };
@@ -276,10 +299,10 @@ export function Tabs({
 
   return (
     <section
-      className={`section ${className}`}
-      style={getBackgroundStyle(backgroundColor)}
+      className={`py-16 px-6 ${className}`}
+      style={{ backgroundColor: getBackgroundStyle(backgroundColor) }}
     >
-      <div className="container">
+      <div className="max-w-6xl mx-auto">
         <SectionHeader title={title} subtitle={subtitle} />
 
         <div
@@ -288,9 +311,11 @@ export function Tabs({
           {/* Tab Buttons */}
           <div
             ref={tablistRef}
-            className={`flex ${isVertical ? "flex-col" : "flex-wrap"} ${
+            className={`flex ${isVertical ? "flex-col bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000]" : "flex-wrap"} ${
               variant === "underline"
-                ? "border-b border-[var(--border)]"
+                ? "border-b-[3px] border-black"
+                : isVertical
+                ? ""
                 : "gap-2"
             } ${!isVertical ? "justify-center" : ""}`}
             role="tablist"
@@ -312,7 +337,7 @@ export function Tabs({
                 tabIndex={activeTab === index ? 0 : -1}
               >
                 <span className="flex items-center gap-2">
-                  {tab.icon && renderIcon(tab.icon)}
+                  {tab.icon && renderIcon(tab.icon, index)}
                   <span>{tab.label}</span>
                 </span>
               </button>
@@ -329,7 +354,7 @@ export function Tabs({
           >
             <div key={activeTab} className="animate-fade-in">
               {currentTab.image && (
-                <div className="relative aspect-video mb-6 rounded-xl overflow-hidden border border-[var(--border)]">
+                <div className="relative aspect-video mb-6 border-[4px] border-black shadow-[6px_6px_0_0_#000] overflow-hidden">
                   <Image
                     src={urlFor(currentTab.image).width(1200).height(675).url()}
                     alt={currentTab.image.alt || currentTab.label}
@@ -340,7 +365,7 @@ export function Tabs({
               )}
 
               {currentTab.content && (
-                <div className="prose-dark">
+                <div className="bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] p-6">
                   <PortableText
                     value={currentTab.content}
                     components={portableTextComponents}
@@ -349,8 +374,8 @@ export function Tabs({
               )}
 
               {!currentTab.image && !currentTab.content && (
-                <div className="flex items-center justify-center h-[280px] text-[var(--foreground-muted)] border border-dashed border-[var(--border)] rounded-xl">
-                  <p>No content for this tab</p>
+                <div className="flex items-center justify-center h-[280px] text-gray-500 border-[3px] border-dashed border-black bg-white">
+                  <p className="font-medium">No content for this tab</p>
                 </div>
               )}
             </div>
@@ -394,88 +419,72 @@ export function Accordion({
 
   const isOpen = (index: number) => openIndices.includes(index);
 
-  const getItemClass = () => {
-    switch (variant) {
-      case "bordered":
-        return "bg-white/5 border border-white/10 rounded-lg overflow-hidden backdrop-blur-sm transition-all duration-300 hover:border-white/20";
-      case "separated":
-        return "bg-transparent border-none";
-      default:
-        return "bg-white/5 border border-white/10 rounded-lg overflow-hidden backdrop-blur-sm transition-all duration-300 hover:border-white/20";
-    }
-  };
-
-  const spacing = variant === "separated" ? "space-y-6" : "space-y-4";
-
   return (
     <section
-      className={`section ${className}`}
-      style={getBackgroundStyle(backgroundColor)}
+      className={`py-16 px-6 ${className}`}
+      style={{ backgroundColor: getBackgroundStyle(backgroundColor) }}
     >
-      <div className="container">
-        <div className="max-w-3xl mx-auto">
-          <SectionHeader title={title} subtitle={subtitle} />
+      <div className="max-w-3xl mx-auto">
+        <SectionHeader title={title} subtitle={subtitle} />
 
-          <div className={spacing}>
-            {items.map((item, index) => (
-              <div key={index} className={getItemClass()}>
+        <div className="space-y-4">
+          {items.map((item, index) => {
+            const accentColor = accentColors[index % accentColors.length];
+            const open = isOpen(index);
+
+            return (
+              <div
+                key={index}
+                className="bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] overflow-hidden"
+              >
                 <button
                   onClick={() => toggleItem(index)}
-                  className={`w-full px-6 py-4 flex items-center justify-between text-left transition-colors duration-200 ${
-                    variant === "separated"
-                      ? "bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 hover:border-white/20"
-                      : "hover:bg-white/5"
-                  }`}
-                  aria-expanded={isOpen(index)}
+                  className="w-full px-6 py-5 flex items-center justify-between text-left hover:bg-[#F5F5F5] transition-colors"
+                  aria-expanded={open}
                 >
-                  <span className="text-lg font-semibold text-white pr-4">
+                  <span className="text-lg font-bold text-black pr-4">
                     {item.title}
                   </span>
-                  <svg
-                    className={`w-5 h-5 text-gray-400 flex-shrink-0 transition-transform duration-300 ${
-                      isOpen(index) ? "rotate-180" : ""
+                  <div
+                    className={`w-8 h-8 border-[2px] border-black flex items-center justify-center flex-shrink-0 transition-transform duration-200 ${
+                      open ? "rotate-180" : ""
                     }`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
+                    style={{ backgroundColor: accentColor }}
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
+                    <svg
+                      className="w-5 h-5 text-black"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        strokeLinecap="square"
+                        strokeLinejoin="miter"
+                        strokeWidth={3}
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  </div>
                 </button>
                 <div
                   className={`transition-all duration-300 ease-in-out ${
-                    isOpen(index)
-                      ? "max-h-[1000px] opacity-100"
-                      : "max-h-0 opacity-0"
+                    open ? "max-h-[1000px] opacity-100" : "max-h-0 opacity-0"
                   }`}
                   style={{ overflow: "hidden" }}
                 >
-                  <div
-                    className={`px-6 pb-4 pt-2 ${
-                      variant === "separated"
-                        ? "bg-white/5 border border-t-0 border-white/10 rounded-b-lg"
-                        : ""
-                    }`}
-                  >
+                  <div className="px-6 pb-6 pt-2 border-t-[2px] border-black">
                     {item.content && (
-                      <div className="prose-dark">
-                        <PortableText
-                          value={item.content}
-                          components={portableTextComponents}
-                        />
-                      </div>
+                      <PortableText
+                        value={item.content}
+                        components={portableTextComponents}
+                      />
                     )}
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -499,22 +508,39 @@ export function Steps({
   const isCards = variant === "cards";
 
   const renderStepIndicator = (index: number, step: StepItem) => {
+    const accentColor = accentColors[index % accentColors.length];
+
     switch (variant) {
       case "icons":
         return (
-          <div className="w-12 h-12 rounded-full bg-[var(--gold-light)] border-2 border-[var(--gold)] flex items-center justify-center flex-shrink-0">
-            {renderIcon(step.icon)}
+          <div
+            className="w-14 h-14 border-[3px] border-black flex items-center justify-center flex-shrink-0"
+            style={{ backgroundColor: accentColor }}
+          >
+            {step.icon ? (
+              <span className="text-xl font-bold text-black">
+                {step.icon.charAt(0).toUpperCase()}
+              </span>
+            ) : (
+              <span className="text-xl font-bold text-black">{index + 1}</span>
+            )}
           </div>
         );
       case "timeline":
         return (
           <div className="relative flex-shrink-0">
-            <div className="w-4 h-4 rounded-full bg-[var(--gold)] border-4 border-[var(--background)]" />
+            <div
+              className="w-6 h-6 border-[3px] border-black"
+              style={{ backgroundColor: accentColor }}
+            />
           </div>
         );
       default:
         return (
-          <div className="w-12 h-12 rounded-full bg-[var(--foreground)] flex items-center justify-center text-[var(--background)] text-xl font-bold flex-shrink-0 shadow-lg shadow-[var(--foreground)]/20">
+          <div
+            className="w-14 h-14 border-[3px] border-black flex items-center justify-center text-2xl font-black flex-shrink-0"
+            style={{ backgroundColor: accentColor }}
+          >
             {index + 1}
           </div>
         );
@@ -524,27 +550,19 @@ export function Steps({
   const renderConnector = (index: number) => {
     if (index === steps.length - 1) return null;
 
-    if (variant === "timeline") {
-      return isHorizontal ? (
-        <div className="flex-1 h-0.5 bg-[var(--border-medium)] mx-4" />
-      ) : (
-        <div className="w-0.5 h-12 bg-[var(--border-medium)] mx-auto" />
-      );
-    }
-
     return isHorizontal ? (
-      <div className="flex-1 h-0.5 bg-[var(--border-light)] mx-4 mt-6" />
+      <div className="flex-1 h-[4px] bg-black mx-4 mt-5" />
     ) : (
-      <div className="w-0.5 h-12 bg-[var(--border-light)] mx-auto" />
+      <div className="w-[4px] h-12 bg-black mx-auto" />
     );
   };
 
   return (
     <section
-      className={`section ${className}`}
-      style={getBackgroundStyle(backgroundColor)}
+      className={`py-16 px-6 ${className}`}
+      style={{ backgroundColor: getBackgroundStyle(backgroundColor) }}
     >
-      <div className="container">
+      <div className="max-w-6xl mx-auto">
         <SectionHeader title={title} subtitle={subtitle} />
 
         <div
@@ -563,7 +581,7 @@ export function Steps({
                 isHorizontal && !isCards ? "flex-1" : ""
               } ${isCards ? "" : "flex items-start gap-4"} ${
                 !isHorizontal && !isCards && variant === "timeline"
-                  ? "relative pl-8"
+                  ? "relative pl-10"
                   : ""
               }`}
             >
@@ -571,14 +589,14 @@ export function Steps({
                 !isCards &&
                 variant === "timeline" &&
                 index !== steps.length - 1 && (
-                  <div className="absolute left-[7px] top-4 bottom-0 w-0.5 bg-[var(--border-medium)]" />
+                  <div className="absolute left-[9px] top-6 bottom-0 w-[4px] bg-black" />
                 )}
 
               {isCards ? (
-                <div className="feature-card h-full">
+                <div className="bg-white p-6 border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all duration-200 h-full">
                   <div className="mb-4">{renderStepIndicator(index, step)}</div>
                   {step.image && (
-                    <div className="relative aspect-video mb-4 rounded-lg overflow-hidden border border-white/10">
+                    <div className="relative aspect-video mb-4 border-[2px] border-black overflow-hidden">
                       <Image
                         src={urlFor(step.image).width(600).height(400).url()}
                         alt={step.image.alt || step.title}
@@ -587,25 +605,25 @@ export function Steps({
                       />
                     </div>
                   )}
-                  <h3 className="heading-md mb-2 text-[var(--foreground)]">
+                  <h3 className="text-xl font-bold text-black mb-2">
                     {step.title}
                   </h3>
                   {step.description && (
-                    <p className="body-md">{step.description}</p>
+                    <p className="text-gray-700">{step.description}</p>
                   )}
                 </div>
               ) : (
                 <>
                   {renderStepIndicator(index, step)}
                   <div className="flex-1">
-                    <h3 className="heading-md mb-2 text-[var(--foreground)]">
+                    <h3 className="text-xl font-bold text-black mb-2">
                       {step.title}
                     </h3>
                     {step.description && (
-                      <p className="body-md">{step.description}</p>
+                      <p className="text-gray-700">{step.description}</p>
                     )}
                     {step.image && (
-                      <div className="relative aspect-video mt-4 rounded-lg overflow-hidden border border-white/10">
+                      <div className="relative aspect-video mt-4 border-[3px] border-black shadow-[4px_4px_0_0_#000] overflow-hidden">
                         <Image
                           src={urlFor(step.image).width(600).height(400).url()}
                           alt={step.image.alt || step.title}
@@ -634,7 +652,6 @@ export function Timeline({
   title,
   subtitle,
   events,
-  // Sanity fields
   heading,
   subheading,
   items,
@@ -643,7 +660,6 @@ export function Timeline({
   backgroundColor,
   className = "",
 }: TimelineProps) {
-  // Use Sanity fields as fallbacks
   const displayTitle = title || heading;
   const displaySubtitle = subtitle || subheading;
   const displayEvents = events || items || [];
@@ -654,10 +670,10 @@ export function Timeline({
 
   return (
     <section
-      className={`section ${className}`}
-      style={getBackgroundStyle(backgroundColor)}
+      className={`py-16 px-6 ${className}`}
+      style={{ backgroundColor: getBackgroundStyle(backgroundColor) }}
     >
-      <div className="container">
+      <div className="max-w-6xl mx-auto">
         <SectionHeader title={displayTitle} subtitle={displaySubtitle} />
 
         <div
@@ -670,11 +686,12 @@ export function Timeline({
           {isVertical ? (
             <div className="relative">
               {/* Vertical timeline line */}
-              <div className="absolute left-[15px] md:left-1/2 top-0 bottom-0 w-0.5 bg-[var(--border-medium)]" />
+              <div className="absolute left-[17px] md:left-1/2 top-0 bottom-0 w-[4px] bg-black" />
 
               {displayEvents.map((event, index) => {
                 const isLeft = isAlternating && index % 2 === 0;
                 const isRight = isAlternating && index % 2 === 1;
+                const accentColor = accentColors[index % accentColors.length];
 
                 return (
                   <div
@@ -691,7 +708,8 @@ export function Timeline({
                         isAlternating
                           ? "left-[11px] md:left-1/2 md:-translate-x-1/2"
                           : "left-[11px]"
-                      } w-2 h-2 rounded-full bg-[var(--background)] border-4 border-[var(--gold)] z-10`}
+                      } w-[16px] h-[16px] border-[3px] border-black z-10`}
+                      style={{ backgroundColor: accentColor }}
                     />
 
                     {/* Date badge */}
@@ -703,7 +721,7 @@ export function Timeline({
                       } ${isRight && isAlternating ? "md:pl-12 md:text-left" : ""}`}
                     >
                       <span
-                        className={`inline-block px-4 py-1.5 bg-[var(--gold-light)] border border-[var(--gold)]/40 text-[var(--gold-dark)] text-sm font-semibold ${
+                        className={`inline-block px-4 py-2 bg-white border-[2px] border-black text-black text-sm font-bold uppercase tracking-wider ${
                           isCompact ? "mb-2" : "mb-4"
                         }`}
                       >
@@ -723,11 +741,11 @@ export function Timeline({
                         className={`${
                           isCompact
                             ? "bg-transparent"
-                            : "bg-white/5 border border-white/10 rounded-lg p-6 backdrop-blur-sm hover:bg-white/10 hover:border-white/20 transition-all duration-300"
+                            : "bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] p-6 hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all duration-200"
                         }`}
                       >
                         {event.image && !isCompact && (
-                          <div className="relative aspect-video mb-4 rounded-lg overflow-hidden border border-white/10">
+                          <div className="relative aspect-video mb-4 border-[2px] border-black overflow-hidden">
                             <Image
                               src={urlFor(event.image).width(800).height(450).url()}
                               alt={event.image.alt || event.title}
@@ -738,18 +756,18 @@ export function Timeline({
                         )}
                         <h3
                           className={`${
-                            isCompact ? "heading-sm" : "heading-md"
-                          } mb-2 text-[var(--foreground)]`}
+                            isCompact ? "text-lg" : "text-xl"
+                          } font-bold text-black mb-2`}
                         >
                           {event.title}
                         </h3>
                         {event.description && (
-                          <p className="body-md mb-4">{event.description}</p>
+                          <p className="text-gray-700 mb-4">{event.description}</p>
                         )}
                         {event.link && (
                           <a
                             href={event.link.url}
-                            className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--gold)] hover:text-[var(--gold-dark)] transition-colors"
+                            className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-black hover:text-[#FF6B6B] transition-colors"
                           >
                             {event.link.label}
                             <ChevronRightIcon className="w-4 h-4" />
@@ -765,60 +783,67 @@ export function Timeline({
             // Horizontal timeline
             <div className="relative flex items-start gap-8 min-w-max">
               {/* Horizontal timeline line */}
-              <div className="absolute top-6 left-0 right-0 h-0.5 bg-[var(--border-medium)]" />
+              <div className="absolute top-8 left-0 right-0 h-[4px] bg-black" />
 
-              {displayEvents.map((event, index) => (
-                <div key={index} className="relative w-72 flex-shrink-0">
-                  {/* Timeline dot */}
-                  <div className="absolute top-[20px] left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-[var(--background)] border-4 border-[var(--gold)] z-10" />
+              {displayEvents.map((event, index) => {
+                const accentColor = accentColors[index % accentColors.length];
 
-                  {/* Date badge */}
-                  <div className="text-center mb-16">
-                    <span className="inline-block px-4 py-1.5 bg-[var(--gold-light)] border border-[var(--gold)]/40 text-[var(--gold-dark)] text-sm font-semibold">
-                      {event.date}
-                    </span>
-                  </div>
+                return (
+                  <div key={index} className="relative w-72 flex-shrink-0">
+                    {/* Timeline dot */}
+                    <div
+                      className="absolute top-[24px] left-1/2 -translate-x-1/2 w-[16px] h-[16px] border-[3px] border-black z-10"
+                      style={{ backgroundColor: accentColor }}
+                    />
 
-                  {/* Event content */}
-                  <div
-                    className={`${
-                      isCompact
-                        ? "bg-transparent"
-                        : "bg-white/5 border border-white/10 rounded-lg p-6 backdrop-blur-sm hover:bg-white/10 hover:border-white/20 transition-all duration-300"
-                    }`}
-                  >
-                    {event.image && !isCompact && (
-                      <div className="relative aspect-video mb-4 rounded-lg overflow-hidden border border-white/10">
-                        <Image
-                          src={urlFor(event.image).width(600).height(400).url()}
-                          alt={event.image.alt || event.title}
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                    )}
-                    <h3
+                    {/* Date badge */}
+                    <div className="text-center mb-16">
+                      <span className="inline-block px-4 py-2 bg-white border-[2px] border-black text-black text-sm font-bold uppercase tracking-wider">
+                        {event.date}
+                      </span>
+                    </div>
+
+                    {/* Event content */}
+                    <div
                       className={`${
-                        isCompact ? "heading-sm" : "heading-md"
-                      } mb-2 text-[var(--foreground)]`}
+                        isCompact
+                          ? "bg-transparent"
+                          : "bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] p-6 hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all duration-200"
+                      }`}
                     >
-                      {event.title}
-                    </h3>
-                    {event.description && (
-                      <p className="body-md mb-4">{event.description}</p>
-                    )}
-                    {event.link && (
-                      <a
-                        href={event.link.url}
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--gold)] hover:text-[var(--gold-dark)] transition-colors"
+                      {event.image && !isCompact && (
+                        <div className="relative aspect-video mb-4 border-[2px] border-black overflow-hidden">
+                          <Image
+                            src={urlFor(event.image).width(600).height(400).url()}
+                            alt={event.image.alt || event.title}
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
+                      )}
+                      <h3
+                        className={`${
+                          isCompact ? "text-lg" : "text-xl"
+                        } font-bold text-black mb-2`}
                       >
-                        {event.link.label}
-                        <ChevronRightIcon className="w-4 h-4" />
-                      </a>
-                    )}
+                        {event.title}
+                      </h3>
+                      {event.description && (
+                        <p className="text-gray-700 mb-4">{event.description}</p>
+                      )}
+                      {event.link && (
+                        <a
+                          href={event.link.url}
+                          className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-black hover:text-[#FF6B6B] transition-colors"
+                        >
+                          {event.link.label}
+                          <ChevronRightIcon className="w-4 h-4" />
+                        </a>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

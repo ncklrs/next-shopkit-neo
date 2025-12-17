@@ -3,25 +3,30 @@
 import { type ReactNode, useState } from "react";
 import Image from "next/image";
 import MuxPlayer from "@mux/mux-player-react";
-import Button from "@/components/ui/Button";
 import { ArrowRightIcon } from "@/components/icons";
 import { getMuxThumbnailUrl } from "@/components/MuxVideo";
 
 /**
- * Editorial Hero Module - RH/Arhaus Luxury Style
+ * Editorial Hero Module - Neobrutalism Style
  *
- * Full-viewport hero with atmospheric imagery, minimal typography,
- * and elegant overlays. Inspired by Restoration Hardware's Cloud Sofa page.
- *
- * Features:
- * - Full viewport height with responsive support
- * - Image or Mux video backgrounds with autoplay
- * - Multiple overlay styles (warm-bottom, dark-bottom, vignette, center)
- * - Flexible content alignment (center, bottom-left, bottom-center)
- * - Optional scroll indicator
- * - Thin, uppercase editorial typography
- * - Mobile responsive
+ * Full-viewport hero with bold typography and high-contrast design.
+ * Features square shapes, thick borders, and offset shadows.
  */
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NEOBRUTALISM COLORS
+// ═══════════════════════════════════════════════════════════════════════════
+
+const colors = {
+  yellow: "#FFE566",
+  coral: "#FF6B6B",
+  violet: "#9B8CFF",
+  cyan: "#00D4FF",
+  cream: "#FFF9F0",
+  gray: "#F5F5F5",
+  black: "#000000",
+  white: "#FFFFFF",
+};
 
 // ═══════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -79,7 +84,7 @@ export function HeroEditorial({
   title,
   subtitle,
   media,
-  overlay = "warm-bottom",
+  overlay = "dark-bottom",
   textColor = "light",
   alignment = "center",
   showScrollIndicator = true,
@@ -95,20 +100,10 @@ export function HeroEditorial({
     medium: "min-h-[70vh] min-h-[70dvh]",
   }[height];
 
-  // Overlay class mapping
-  const overlayClass =
-    overlay !== "none"
-      ? {
-          "warm-bottom": "overlay-warm-bottom",
-          "dark-bottom": "overlay-dark-bottom",
-          vignette: "overlay-vignette",
-          center: "overlay-warm-center",
-        }[overlay]
-      : "";
-
-  // Text color classes
-  const textColorClass = textColor === "light" ? "title-editorial-light" : "";
-  const subtitleColorClass = textColor === "light" ? "subtitle-editorial-light" : "";
+  // Text colors
+  const isLight = textColor === "light";
+  const titleColor = isLight ? colors.white : colors.black;
+  const subtitleColor = isLight ? "rgba(255,255,255,0.9)" : "rgba(0,0,0,0.7)";
 
   // Alignment classes
   const contentAlignmentClass = {
@@ -125,10 +120,26 @@ export function HeroEditorial({
     return media.poster || getMuxThumbnailUrl(media.playbackId, { width: 1920 });
   };
 
+  // Overlay gradient based on type
+  const getOverlayStyle = () => {
+    switch (overlay) {
+      case "dark-bottom":
+        return "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 40%, transparent 70%)";
+      case "warm-bottom":
+        return "linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 40%, transparent 70%)";
+      case "vignette":
+        return "radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.6) 100%)";
+      case "center":
+        return "radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, transparent 70%)";
+      default:
+        return "none";
+    }
+  };
+
   return (
-    <section className={`hero-editorial ${heightClass}`}>
+    <section className={`relative w-full ${heightClass} overflow-hidden`}>
       {/* Background Media */}
-      <div className="hero-editorial-media">
+      <div className="absolute inset-0">
         {media.type === "video" ? (
           <>
             <MuxPlayer
@@ -175,22 +186,35 @@ export function HeroEditorial({
 
       {/* Overlay */}
       {overlay !== "none" && (
-        <div className={`hero-editorial-overlay ${overlayClass}`} aria-hidden="true" />
+        <div
+          className="absolute inset-0 z-[1]"
+          style={{ background: getOverlayStyle() }}
+          aria-hidden="true"
+        />
       )}
 
       {/* Content */}
-      <div className={`hero-editorial-content ${contentAlignmentClass}`}>
-        <div className={`max-w-4xl px-6 md:px-8 ${textAlignClass}`}>
-          {/* Eyebrow */}
+      <div className={`relative z-10 h-full flex flex-col px-6 md:px-8 ${contentAlignmentClass}`}>
+        <div className={`max-w-4xl ${textAlignClass}`}>
+          {/* Eyebrow Badge */}
           {eyebrow && (
-            <p className={`subtitle-editorial ${subtitleColorClass} mb-4 md:mb-6 animate-fade-in`}>
-              {eyebrow}
-            </p>
+            <div
+              className="inline-block px-4 py-2 mb-6 border-[3px] border-black shadow-[4px_4px_0_0_#000] animate-fade-in"
+              style={{ backgroundColor: colors.yellow }}
+            >
+              <span className="text-xs md:text-sm font-black uppercase tracking-wider text-black">
+                {eyebrow}
+              </span>
+            </div>
           )}
 
           {/* Title */}
           <h1
-            className={`title-editorial title-editorial-thin ${textColorClass} mb-4 md:mb-6 animate-fade-in-up animate-delay-100`}
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black uppercase tracking-tight mb-6 animate-fade-in-up"
+            style={{
+              color: titleColor,
+              textShadow: isLight ? "4px 4px 0 rgba(0,0,0,0.3)" : "none",
+            }}
           >
             {title}
           </h1>
@@ -198,7 +222,12 @@ export function HeroEditorial({
           {/* Subtitle */}
           {subtitle && (
             <p
-              className={`subtitle-editorial ${subtitleColorClass} max-w-2xl ${alignment === "center" ? "mx-auto" : ""} mb-8 md:mb-10 animate-fade-in-up animate-delay-200`}
+              className="text-lg md:text-xl max-w-2xl mb-8 animate-fade-in-up"
+              style={{
+                color: subtitleColor,
+                marginLeft: alignment === "center" ? "auto" : undefined,
+                marginRight: alignment === "center" ? "auto" : undefined,
+              }}
             >
               {subtitle}
             </p>
@@ -207,16 +236,15 @@ export function HeroEditorial({
           {/* CTA Button */}
           {cta && (
             <div
-              className={`animate-fade-in-up animate-delay-300 ${alignment === "center" ? "flex justify-center" : ""}`}
+              className={`animate-fade-in-up ${alignment === "center" ? "flex justify-center" : ""}`}
             >
-              <a href={cta.href}>
-                <Button
-                  variant={textColor === "light" ? "secondary" : "primary"}
-                  size="lg"
-                  rightIcon={<ArrowRightIcon className="w-4 h-4" />}
-                >
-                  {cta.label}
-                </Button>
+              <a
+                href={cta.href}
+                className="inline-flex items-center gap-3 px-8 py-4 font-black uppercase tracking-wider text-black border-[3px] border-black shadow-[6px_6px_0_0_#000] hover:translate-x-[-3px] hover:translate-y-[-3px] hover:shadow-[9px_9px_0_0_#000] transition-all"
+                style={{ backgroundColor: colors.yellow }}
+              >
+                {cta.label}
+                <ArrowRightIcon className="w-5 h-5" />
               </a>
             </div>
           )}
@@ -226,12 +254,25 @@ export function HeroEditorial({
       {/* Scroll Indicator */}
       {showScrollIndicator && (
         <div
-          className={`scroll-indicator ${textColor === "light" ? "text-[var(--background-paper)]" : "text-[var(--foreground)]"}`}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-3"
           aria-hidden="true"
         >
-          <span className="scroll-indicator-text">Scroll</span>
-          <div className="scroll-indicator-line">
-            <div className="absolute inset-0 bg-current animate-scroll-line" />
+          <span
+            className="text-xs font-black uppercase tracking-widest"
+            style={{ color: isLight ? colors.white : colors.black }}
+          >
+            Scroll
+          </span>
+          <div
+            className="w-8 h-14 border-[3px] flex items-start justify-center pt-2"
+            style={{
+              borderColor: isLight ? colors.white : colors.black,
+            }}
+          >
+            <div
+              className="w-2 h-4 animate-bounce"
+              style={{ backgroundColor: colors.yellow }}
+            />
           </div>
         </div>
       )}

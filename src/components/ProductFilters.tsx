@@ -44,7 +44,8 @@ export default function ProductFilters({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [isSortOpen, setIsSortOpen] = useState(false);
 
   // Get current filter values from URL
   const currentSort = searchParams.get("sort") || defaultSort;
@@ -114,78 +115,96 @@ export default function ProductFilters({
 
   return (
     <div className="mb-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        {/* Filter Toggle Button */}
-        {showFilters && filterOptions.length > 0 && (
-          <div className="flex items-center gap-3 flex-wrap">
+      {/* Sort/Filter Controls Bar - matching Figma design */}
+      <div className="flex items-center justify-between pb-4 border-b-2 border-black">
+        <div className="flex items-center gap-6">
+          {/* Sort Dropdown - Custom */}
+          {showSorting && sortOptions.length > 0 && (
+            <div className="relative">
+              <button
+                onClick={() => setIsSortOpen(!isSortOpen)}
+                className="flex items-center gap-2 font-bold text-sm uppercase tracking-wider hover:text-[#9B8CFF] transition-colors"
+              >
+                SORT
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className={`transition-transform ${isSortOpen ? 'rotate-180' : ''}`}
+                >
+                  <path d="M3 5l3 3 3-3" />
+                </svg>
+              </button>
+
+              {/* Sort Dropdown Menu */}
+              {isSortOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-10"
+                    onClick={() => setIsSortOpen(false)}
+                  />
+                  <div className="absolute top-full left-0 mt-2 z-20 bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] min-w-[180px]">
+                    {sortOptions.map((option) => (
+                      <button
+                        key={option}
+                        onClick={() => {
+                          updateFilters("sort", option);
+                          setIsSortOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2.5 text-sm font-bold hover:bg-[#FFE566] transition-colors ${
+                          currentSort === option ? 'bg-[#FFE566]' : ''
+                        }`}
+                      >
+                        {SORT_OPTIONS[option]?.label || option}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* Filter Toggle */}
+          {showFilters && filterOptions.length > 0 && (
             <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="flex items-center gap-2 px-4 py-2 border border-[var(--border)] rounded-lg hover:border-[var(--foreground-muted)] transition-colors"
+              onClick={() => setIsFilterOpen(!isFilterOpen)}
+              className="font-bold text-sm uppercase tracking-wider hover:text-[#9B8CFF] transition-colors"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-              </svg>
-              <span>{isOpen ? "Hide Filters" : "Filters"}</span>
+              Filter
               {activeFilterCount > 0 && (
-                <span className="px-2 py-0.5 text-xs font-semibold bg-[var(--accent-violet)] text-white rounded-full">
+                <span className="ml-1 px-1.5 py-0.5 text-xs bg-[#FF6B6B] text-white">
                   {activeFilterCount}
                 </span>
               )}
             </button>
-            {/* Active filter labels */}
-            {activeFilterLabels.length > 0 && (
-              <div className="flex items-center gap-2 flex-wrap">
-                {activeFilterLabels.map((label) => (
-                  <span
-                    key={label}
-                    className="px-3 py-1 text-sm bg-[var(--accent-violet)]/10 text-[var(--accent-violet)] rounded-full border border-[var(--accent-violet)]/20"
-                  >
-                    {label}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+          )}
+        </div>
 
-        {/* Sort Dropdown */}
-        {showSorting && sortOptions.length > 0 && (
-          <div className="flex items-center gap-2 ml-auto">
-            <label htmlFor="sort" className="text-sm text-[var(--foreground-muted)]">
-              Sort by:
-            </label>
-            <select
-              id="sort"
-              value={currentSort}
-              onChange={(e) => updateFilters("sort", e.target.value)}
-              className="px-3 py-2 border border-[var(--border)] rounded-lg bg-[var(--background)] text-sm focus:outline-none focus:border-[var(--accent-violet)]"
-            >
-              {sortOptions.map((option) => (
-                <option key={option} value={option}>
-                  {SORT_OPTIONS[option]?.label || option}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+        {/* Product count */}
+        <p className="font-bold text-sm uppercase tracking-wider">
+          {products.length} {products.length === 1 ? "Item" : "Items"}
+        </p>
       </div>
 
-      {/* Filter Panel */}
-      {showFilters && filterOptions.length > 0 && isOpen && (
+      {/* Filter Panel - Neobrutalism */}
+      {showFilters && filterOptions.length > 0 && isFilterOpen && (
         <div className="mt-4">
-          <div className="p-4 border border-[var(--border)] rounded-lg bg-[var(--surface)]">
-            <div className="flex flex-wrap gap-6">
+          <div className="p-6 border-[3px] border-black bg-[#FFF9F0] shadow-[6px_6px_0_0_#000]">
+            <div className="flex flex-wrap gap-8">
               {/* Availability Filter */}
               {filterOptions.includes("availability") && (
-                <div className="space-y-2">
-                  <h3 className="text-sm font-medium">Availability</h3>
+                <div className="space-y-3">
+                  <h3 className="text-sm font-bold uppercase tracking-wide border-b-2 border-black pb-1">Availability</h3>
                   <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => updateFilters("availability", currentAvailability === "inStock" ? null : "inStock")}
-                      className={`px-3 py-1.5 text-sm rounded-lg border transition-colors ${
+                      className={`px-4 py-2 text-sm font-bold border-2 border-black transition-all duration-150 ${
                         currentAvailability === "inStock"
-                          ? "border-[var(--accent-violet)] bg-[var(--accent-violet)]/10 text-[var(--accent-violet)]"
-                          : "border-[var(--border)] hover:border-[var(--foreground-muted)]"
+                          ? "bg-[#00D4FF] shadow-[3px_3px_0_0_#000] translate-x-[-1px] translate-y-[-1px]"
+                          : "bg-white shadow-[2px_2px_0_0_#000] hover:bg-[#FFE566] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#000]"
                       }`}
                     >
                       In Stock
@@ -196,23 +215,23 @@ export default function ProductFilters({
 
               {/* Price Range Filter */}
               {filterOptions.includes("price") && (
-                <div className="space-y-2">
-                  <h3 className="text-sm font-medium">Price</h3>
+                <div className="space-y-3">
+                  <h3 className="text-sm font-bold uppercase tracking-wide border-b-2 border-black pb-1">Price</h3>
                   <div className="flex items-center gap-2">
                     <input
                       type="number"
                       placeholder={`$${priceRange.min}`}
                       value={currentPriceMin || ""}
                       onChange={(e) => updateFilters("priceMin", e.target.value)}
-                      className="w-20 px-2 py-1.5 text-sm border border-[var(--border)] rounded-lg bg-[var(--background)] focus:outline-none focus:border-[var(--accent-violet)]"
+                      className="w-24 px-3 py-2 text-sm font-bold border-2 border-black bg-white shadow-[2px_2px_0_0_#000] focus:outline-none focus:shadow-[3px_3px_0_0_#FFE566]"
                     />
-                    <span className="text-[var(--foreground-muted)]">to</span>
+                    <span className="font-bold">to</span>
                     <input
                       type="number"
                       placeholder={`$${priceRange.max}`}
                       value={currentPriceMax || ""}
                       onChange={(e) => updateFilters("priceMax", e.target.value)}
-                      className="w-20 px-2 py-1.5 text-sm border border-[var(--border)] rounded-lg bg-[var(--background)] focus:outline-none focus:border-[var(--accent-violet)]"
+                      className="w-24 px-3 py-2 text-sm font-bold border-2 border-black bg-white shadow-[2px_2px_0_0_#000] focus:outline-none focus:shadow-[3px_3px_0_0_#FFE566]"
                     />
                   </div>
                 </div>
@@ -220,17 +239,17 @@ export default function ProductFilters({
 
               {/* Product Type Filter */}
               {filterOptions.includes("productType") && uniqueProductTypes.length > 0 && (
-                <div className="space-y-2">
-                  <h3 className="text-sm font-medium">Type</h3>
+                <div className="space-y-3">
+                  <h3 className="text-sm font-bold uppercase tracking-wide border-b-2 border-black pb-1">Type</h3>
                   <div className="flex flex-wrap gap-2">
                     {uniqueProductTypes.map((type) => (
                       <button
                         key={type}
                         onClick={() => updateFilters("type", currentProductType === type ? null : type)}
-                        className={`px-3 py-1.5 text-sm rounded-lg border transition-colors ${
+                        className={`px-4 py-2 text-sm font-bold border-2 border-black transition-all duration-150 ${
                           currentProductType === type
-                            ? "border-[var(--accent-violet)] bg-[var(--accent-violet)]/10 text-[var(--accent-violet)]"
-                            : "border-[var(--border)] hover:border-[var(--foreground-muted)]"
+                            ? "bg-[#00D4FF] shadow-[3px_3px_0_0_#000] translate-x-[-1px] translate-y-[-1px]"
+                            : "bg-white shadow-[2px_2px_0_0_#000] hover:bg-[#FFE566] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#000]"
                         }`}
                       >
                         {type}
@@ -242,17 +261,17 @@ export default function ProductFilters({
 
               {/* Vendor Filter */}
               {filterOptions.includes("vendor") && uniqueVendors.length > 0 && (
-                <div className="space-y-2">
-                  <h3 className="text-sm font-medium">Brand</h3>
+                <div className="space-y-3">
+                  <h3 className="text-sm font-bold uppercase tracking-wide border-b-2 border-black pb-1">Brand</h3>
                   <div className="flex flex-wrap gap-2">
                     {uniqueVendors.map((vendor) => (
                       <button
                         key={vendor}
                         onClick={() => updateFilters("vendor", currentVendor === vendor ? null : vendor)}
-                        className={`px-3 py-1.5 text-sm rounded-lg border transition-colors ${
+                        className={`px-4 py-2 text-sm font-bold border-2 border-black transition-all duration-150 ${
                           currentVendor === vendor
-                            ? "border-[var(--accent-violet)] bg-[var(--accent-violet)]/10 text-[var(--accent-violet)]"
-                            : "border-[var(--border)] hover:border-[var(--foreground-muted)]"
+                            ? "bg-[#00D4FF] shadow-[3px_3px_0_0_#000] translate-x-[-1px] translate-y-[-1px]"
+                            : "bg-white shadow-[2px_2px_0_0_#000] hover:bg-[#FFE566] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#000]"
                         }`}
                       >
                         {vendor}
@@ -267,7 +286,7 @@ export default function ProductFilters({
                 <div className="flex items-end">
                   <button
                     onClick={clearAllFilters}
-                    className="px-3 py-1.5 text-sm text-[var(--accent-red)] hover:underline"
+                    className="px-4 py-2 text-sm font-bold uppercase bg-[#FF6B6B] text-white border-2 border-black shadow-[2px_2px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#000] transition-all duration-150"
                   >
                     Clear all
                   </button>

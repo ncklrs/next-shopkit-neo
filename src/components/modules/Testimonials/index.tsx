@@ -1,29 +1,59 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef, type ReactNode } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { StarIcon, ChevronLeftIcon, ChevronRightIcon, QuoteIcon } from "@/components/icons";
 
+/**
+ * Testimonials Module - Neobrutalism Style
+ * Customer testimonials with bold borders, hard shadows, and accent colors
+ */
+
 // ═══════════════════════════════════════════════════════════════════════════
-// SHARED UTILITIES
+// NEOBRUTALISM COLORS
+// ═══════════════════════════════════════════════════════════════════════════
+
+const colors = {
+  yellow: "#FFE566",
+  coral: "#FF6B6B",
+  violet: "#9B8CFF",
+  cyan: "#00D4FF",
+  cream: "#FFF9F0",
+  gray: "#F5F5F5",
+  black: "#000000",
+  white: "#FFFFFF",
+};
+
+const accentColors = [colors.yellow, colors.coral, colors.violet, colors.cyan];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UTILITIES
 // ═══════════════════════════════════════════════════════════════════════════
 
 function getBackgroundStyle(backgroundColor?: string): React.CSSProperties | undefined {
   if (!backgroundColor) return undefined;
+
   const colorMap: Record<string, string> = {
-    white: "var(--background)",
-    default: "var(--background)",
-    gray: "var(--background-secondary)",
-    secondary: "var(--background-secondary)",
-    primary: "var(--background-tertiary)",
-    tertiary: "var(--background-tertiary)",
+    white: colors.white,
+    default: colors.white,
+    gray: colors.gray,
+    secondary: colors.cream,
+    cream: colors.cream,
+    primary: colors.gray,
+    tertiary: colors.gray,
+    dark: colors.black,
     transparent: "transparent",
+    yellow: colors.yellow,
+    coral: colors.coral,
+    violet: colors.violet,
+    cyan: colors.cyan,
   };
+
   const mappedColor = colorMap[backgroundColor.toLowerCase()];
   return mappedColor ? { backgroundColor: mappedColor } : { backgroundColor };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// TYPE DEFINITIONS
+// TYPES
 // ═══════════════════════════════════════════════════════════════════════════
 
 export interface Testimonial {
@@ -46,12 +76,14 @@ interface SectionHeaderProps {
   title: string;
   subtitle?: string;
   className?: string;
+  isDarkBackground?: boolean;
 }
 
 interface TestimonialCardProps {
   testimonial: Testimonial;
   size?: "default" | "large" | "featured";
   className?: string;
+  accentColor?: string;
 }
 
 interface TestimonialsGridProps {
@@ -95,23 +127,56 @@ interface TestimonialsCarouselLargeProps {
 // SHARED COMPONENTS
 // ═══════════════════════════════════════════════════════════════════════════
 
-const SectionHeader = ({ title, subtitle, className = "" }: SectionHeaderProps) => (
-  <div className={`section-header ${className}`}>
-    <h2 className="display-lg mb-4">{title}</h2>
-    {subtitle && <p className="body-lg">{subtitle}</p>}
+const SectionHeader = ({
+  title,
+  subtitle,
+  className = "",
+  isDarkBackground = false,
+}: SectionHeaderProps) => (
+  <div className={`text-center mb-12 ${className}`}>
+    <h2
+      className="text-3xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight mb-4"
+      style={{ color: isDarkBackground ? colors.white : colors.black }}
+    >
+      {title}
+    </h2>
+    {subtitle && (
+      <p
+        className="text-lg max-w-2xl mx-auto mb-6"
+        style={{ color: isDarkBackground ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)" }}
+      >
+        {subtitle}
+      </p>
+    )}
+    {/* Decorative underline */}
+    <div className="flex justify-center gap-2">
+      {accentColors.map((color, i) => (
+        <div
+          key={i}
+          className="w-10 h-2 border-[2px] border-black"
+          style={{ backgroundColor: color }}
+        />
+      ))}
+    </div>
   </div>
 );
 
 const StarRating = ({ rating, className = "" }: { rating: number; className?: string }) => (
   <div className={`flex gap-1 ${className}`} aria-label={`Rating: ${rating} out of 5 stars`}>
     {Array.from({ length: 5 }).map((_, i) => (
-      <StarIcon
+      <div
         key={i}
-        className={`w-5 h-5 transition-colors ${
-          i < rating ? "text-[var(--accent-amber)]" : "text-[var(--foreground-subtle)] opacity-30"
-        }`}
-        aria-hidden="true"
-      />
+        className="w-6 h-6 flex items-center justify-center border-[2px] border-black"
+        style={{
+          backgroundColor: i < rating ? colors.yellow : colors.gray,
+        }}
+      >
+        <StarIcon
+          className="w-4 h-4"
+          style={{ color: colors.black }}
+          aria-hidden="true"
+        />
+      </div>
     ))}
   </div>
 );
@@ -121,30 +186,40 @@ const Avatar = ({
   alt,
   initials,
   size = "default",
+  accentColor = colors.yellow,
 }: {
   src?: string;
   alt: string;
   initials?: string;
   size?: "default" | "large";
+  accentColor?: string;
 }) => {
   const sizeClasses = {
-    default: "w-12 h-12 text-base",
-    large: "w-16 h-16 text-xl",
+    default: "w-14 h-14 text-base",
+    large: "w-18 h-18 text-xl",
   };
 
   if (src) {
     return (
-      <img
-        src={src}
-        alt={alt}
-        className={`${sizeClasses[size]} rounded-full object-cover border-2 border-[var(--border)]`}
-      />
+      <div className="relative">
+        <img
+          src={src}
+          alt={alt}
+          className={`${sizeClasses[size]} object-cover border-[3px] border-black shadow-[3px_3px_0_0_#000]`}
+        />
+        {/* Corner accent */}
+        <div
+          className="absolute -top-1 -left-1 w-3 h-3 border-[1px] border-black"
+          style={{ backgroundColor: accentColor }}
+        />
+      </div>
     );
   }
 
   return (
     <div
-      className={`${sizeClasses[size]} testimonial-avatar flex items-center justify-center font-bold`}
+      className={`${sizeClasses[size]} flex items-center justify-center font-black uppercase border-[3px] border-black shadow-[3px_3px_0_0_#000]`}
+      style={{ backgroundColor: accentColor, color: colors.black }}
       aria-label={alt || "User"}
     >
       {initials || (alt ? alt.charAt(0).toUpperCase() : "?")}
@@ -152,44 +227,68 @@ const Avatar = ({
   );
 };
 
-const TestimonialCard = ({ testimonial, size = "default", className = "" }: TestimonialCardProps) => {
+const TestimonialCard = ({
+  testimonial,
+  size = "default",
+  className = "",
+  accentColor = colors.yellow,
+}: TestimonialCardProps) => {
   const isLarge = size === "large";
   const isFeatured = size === "featured";
 
   return (
     <div
-      className={`testimonial-card ${isFeatured ? "border-2" : ""} ${className}`}
-      style={isFeatured ? { borderColor: "var(--accent-violet)" } : undefined}
+      className={`relative bg-white p-6 md:p-8 border-[3px] border-black shadow-[6px_6px_0_0_#000] hover:translate-x-[-3px] hover:translate-y-[-3px] hover:shadow-[9px_9px_0_0_#000] transition-all ${className}`}
     >
+      {/* Accent bar at top */}
+      <div
+        className="absolute top-0 left-0 right-0 h-2 border-b-[3px] border-black"
+        style={{ backgroundColor: accentColor }}
+      />
+
       {/* Quote Icon for large/featured */}
       {(isLarge || isFeatured) && (
-        <QuoteIcon
-          className="w-10 h-10 text-[var(--accent-violet)] opacity-50 mb-4"
-          aria-hidden="true"
-        />
+        <div
+          className="w-12 h-12 flex items-center justify-center border-[3px] border-black shadow-[3px_3px_0_0_#000] mb-6"
+          style={{ backgroundColor: colors.violet }}
+        >
+          <QuoteIcon className="w-6 h-6 text-black" aria-hidden="true" />
+        </div>
       )}
 
       {/* Star Rating */}
-      <StarRating rating={testimonial.rating} className="mb-4" />
+      <StarRating rating={testimonial.rating} className="mb-6" />
 
       {/* Content */}
-      <blockquote className={`testimonial-content ${isLarge ? "text-xl" : ""}`}>
-        {testimonial.content}
+      <blockquote
+        className={`font-medium leading-relaxed mb-6 ${isLarge ? "text-xl md:text-2xl" : "text-lg"}`}
+        style={{ color: colors.black }}
+      >
+        "{testimonial.content}"
       </blockquote>
 
       {/* Author Info */}
-      <div className="flex items-center gap-4 mt-6">
+      <div className="flex items-center gap-4 pt-4 border-t-[3px] border-black">
         <Avatar
           src={testimonial.author.avatar}
           alt={testimonial.author.name}
           initials={testimonial.author.initials}
           size={isLarge ? "large" : "default"}
+          accentColor={accentColor}
         />
         <div className="flex-1">
-          <div className="font-semibold text-[var(--foreground)]">{testimonial.author.name}</div>
-          <div className="text-sm text-[var(--foreground-muted)]">
+          <div
+            className="font-black uppercase tracking-tight"
+            style={{ color: colors.black }}
+          >
+            {testimonial.author.name}
+          </div>
+          <div
+            className="text-sm font-medium"
+            style={{ color: "rgba(0,0,0,0.6)" }}
+          >
             {testimonial.author.role}
-            {testimonial.author.company && ` at ${testimonial.author.company}`}
+            {testimonial.author.company && ` @ ${testimonial.author.company}`}
           </div>
         </div>
         {testimonial.companyLogo && (
@@ -229,49 +328,52 @@ const CarouselControls = ({
 }: CarouselControlsProps) => (
   <div className={`flex items-center justify-center gap-6 ${className}`}>
     {/* Navigation Arrows */}
-    <div className="flex gap-2">
+    <div className="flex gap-3">
       <button
         onClick={onPrevious}
-        className="w-10 h-10 rounded-full bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--surface-hover)] hover:border-[var(--border-hover)] transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+        className="w-12 h-12 flex items-center justify-center bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[4px_4px_0_0_#000]"
         aria-label="Previous testimonial"
         disabled={total <= 1}
       >
-        <ChevronLeftIcon className="w-5 h-5" />
+        <ChevronLeftIcon className="w-6 h-6 text-black" />
       </button>
       <button
         onClick={onNext}
-        className="w-10 h-10 rounded-full bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--surface-hover)] hover:border-[var(--border-hover)] transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+        className="w-12 h-12 flex items-center justify-center bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[4px_4px_0_0_#000]"
         aria-label="Next testimonial"
         disabled={total <= 1}
       >
-        <ChevronRightIcon className="w-5 h-5" />
+        <ChevronRightIcon className="w-6 h-6 text-black" />
       </button>
     </div>
 
     {/* Dot Indicators */}
     {showDots && total > 1 && (
       <div className="flex gap-2" role="tablist" aria-label="Testimonial indicators">
-        {Array.from({ length: total }).map((_, index) => (
-          <button
-            key={index}
-            onClick={() => onDotClick?.(index)}
-            className={`w-2 h-2 rounded-full transition-all ${
-              index === currentIndex
-                ? "bg-[var(--accent-violet)] w-6"
-                : "bg-[var(--border-hover)] hover:bg-[var(--foreground-subtle)]"
-            }`}
-            aria-label={`Go to testimonial ${index + 1}`}
-            aria-selected={index === currentIndex}
-            role="tab"
-          />
-        ))}
+        {Array.from({ length: total }).map((_, index) => {
+          const isActive = index === currentIndex;
+          const dotColor = accentColors[index % accentColors.length];
+          return (
+            <button
+              key={index}
+              onClick={() => onDotClick?.(index)}
+              className={`h-3 border-[2px] border-black transition-all ${
+                isActive ? "w-8" : "w-3 hover:scale-110"
+              }`}
+              style={{ backgroundColor: isActive ? dotColor : colors.gray }}
+              aria-label={`Go to testimonial ${index + 1}`}
+              aria-selected={isActive}
+              role="tab"
+            />
+          );
+        })}
       </div>
     )}
   </div>
 );
 
 // ═══════════════════════════════════════════════════════════════════════════
-// VARIATION 1: TESTIMONIALS GRID
+// TESTIMONIALS GRID
 // ═══════════════════════════════════════════════════════════════════════════
 
 export const TestimonialsGrid = ({
@@ -282,18 +384,23 @@ export const TestimonialsGrid = ({
   className = "",
 }: TestimonialsGridProps) => {
   const testimonials = rawTestimonials ?? [];
+  const isDarkBackground = backgroundColor === "dark";
 
   return (
     <section
-      className={`section ${className}`}
+      className={`py-16 md:py-24 px-6 ${className}`}
       style={getBackgroundStyle(backgroundColor)}
     >
-      <div className="container">
-        <SectionHeader title={title} subtitle={subtitle} />
+      <div className="container mx-auto">
+        <SectionHeader title={title} subtitle={subtitle} isDarkBackground={isDarkBackground} />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {testimonials.map((testimonial, index) => (
-            <TestimonialCard key={testimonial._key || index} testimonial={testimonial} />
+            <TestimonialCard
+              key={testimonial._key || index}
+              testimonial={testimonial}
+              accentColor={accentColors[index % accentColors.length]}
+            />
           ))}
         </div>
       </div>
@@ -302,7 +409,7 @@ export const TestimonialsGrid = ({
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
-// VARIATION 2: TESTIMONIALS CAROUSEL
+// TESTIMONIALS CAROUSEL
 // ═══════════════════════════════════════════════════════════════════════════
 
 export const TestimonialsCarousel = ({
@@ -319,6 +426,7 @@ export const TestimonialsCarousel = ({
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
+  const isDarkBackground = backgroundColor === "dark";
 
   const goToNext = useCallback(() => {
     if (testimonials.length === 0) return;
@@ -334,15 +442,12 @@ export const TestimonialsCarousel = ({
     setCurrentIndex(index);
   }, []);
 
-  // Autoplay functionality
   useEffect(() => {
     if (!autoplay || isPaused || testimonials.length <= 1) return;
-
     const interval = setInterval(goToNext, autoplaySpeed);
     return () => clearInterval(interval);
   }, [autoplay, isPaused, autoplaySpeed, goToNext, testimonials.length]);
 
-  // Touch/swipe support
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
   };
@@ -364,7 +469,6 @@ export const TestimonialsCarousel = ({
     }
   };
 
-  // Calculate visible cards based on screen size
   const getVisibleCount = () => {
     if (typeof window === "undefined") return 1;
     if (window.innerWidth >= 1024) return 3;
@@ -384,13 +488,13 @@ export const TestimonialsCarousel = ({
 
   return (
     <section
-      className={`section ${className}`}
+      className={`py-16 md:py-24 px-6 ${className}`}
       style={getBackgroundStyle(backgroundColor)}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="container">
-        <SectionHeader title={title} subtitle={subtitle} />
+      <div className="container mx-auto">
+        <SectionHeader title={title} subtitle={subtitle} isDarkBackground={isDarkBackground} />
 
         <div
           className="relative overflow-hidden"
@@ -403,11 +507,11 @@ export const TestimonialsCarousel = ({
               <div
                 key={testimonial._key || index}
                 className="transition-all duration-500 ease-in-out"
-                style={{
-                  animation: "fade-in-up 0.6s ease-out forwards",
-                }}
               >
-                <TestimonialCard testimonial={testimonial} />
+                <TestimonialCard
+                  testimonial={testimonial}
+                  accentColor={accentColors[(currentIndex + index) % accentColors.length]}
+                />
               </div>
             ))}
           </div>
@@ -427,7 +531,7 @@ export const TestimonialsCarousel = ({
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
-// VARIATION 3: TESTIMONIALS FEATURED
+// TESTIMONIALS FEATURED
 // ═══════════════════════════════════════════════════════════════════════════
 
 export const TestimonialsFeatured = ({
@@ -439,20 +543,25 @@ export const TestimonialsFeatured = ({
   className = "",
 }: TestimonialsFeaturedProps) => {
   const supporting = rawSupporting ?? [];
+  const isDarkBackground = backgroundColor === "dark";
 
   return (
     <section
-      className={`section ${className}`}
+      className={`py-16 md:py-24 px-6 ${className}`}
       style={getBackgroundStyle(backgroundColor)}
     >
-      <div className="container">
-        <SectionHeader title={title} subtitle={subtitle} />
+      <div className="container mx-auto">
+        <SectionHeader title={title} subtitle={subtitle} isDarkBackground={isDarkBackground} />
 
         <div className="space-y-8">
           {/* Featured Testimonial */}
           {featured && (
             <div className="max-w-4xl mx-auto">
-              <TestimonialCard testimonial={featured} size="featured" className="shadow-2xl" />
+              <TestimonialCard
+                testimonial={featured}
+                size="featured"
+                accentColor={colors.coral}
+              />
             </div>
           )}
 
@@ -460,7 +569,11 @@ export const TestimonialsFeatured = ({
           {supporting.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {supporting.map((testimonial, index) => (
-                <TestimonialCard key={testimonial._key || index} testimonial={testimonial} />
+                <TestimonialCard
+                  key={testimonial._key || index}
+                  testimonial={testimonial}
+                  accentColor={accentColors[index % accentColors.length]}
+                />
               ))}
             </div>
           )}
@@ -471,7 +584,7 @@ export const TestimonialsFeatured = ({
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
-// VARIATION 4: TESTIMONIALS CAROUSEL LARGE
+// TESTIMONIALS CAROUSEL LARGE
 // ═══════════════════════════════════════════════════════════════════════════
 
 export const TestimonialsCarouselLarge = ({
@@ -489,6 +602,7 @@ export const TestimonialsCarouselLarge = ({
   const [isTransitioning, setIsTransitioning] = useState(false);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
+  const isDarkBackground = backgroundColor === "dark";
 
   const goToNext = useCallback(() => {
     if (isTransitioning || testimonials.length === 0) return;
@@ -514,15 +628,12 @@ export const TestimonialsCarouselLarge = ({
     [isTransitioning]
   );
 
-  // Autoplay functionality
   useEffect(() => {
     if (!autoplay || isPaused || testimonials.length <= 1) return;
-
     const interval = setInterval(goToNext, autoplaySpeed);
     return () => clearInterval(interval);
   }, [autoplay, isPaused, autoplaySpeed, goToNext, testimonials.length]);
 
-  // Touch/swipe support
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
   };
@@ -544,7 +655,6 @@ export const TestimonialsCarouselLarge = ({
     }
   };
 
-  // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") goToPrevious();
@@ -560,26 +670,33 @@ export const TestimonialsCarouselLarge = ({
   if (!currentTestimonial) {
     return (
       <section
-        className={`section relative ${className}`}
+        className={`py-16 md:py-24 px-6 ${className}`}
         style={getBackgroundStyle(backgroundColor)}
       >
-        <div className="container">
-          <SectionHeader title={title} subtitle={subtitle} />
-          <p className="text-center text-[var(--foreground-muted)]">No testimonials available</p>
+        <div className="container mx-auto">
+          <SectionHeader title={title} subtitle={subtitle} isDarkBackground={isDarkBackground} />
+          <p
+            className="text-center font-medium"
+            style={{ color: isDarkBackground ? "rgba(255,255,255,0.6)" : "rgba(0,0,0,0.5)" }}
+          >
+            No testimonials available
+          </p>
         </div>
       </section>
     );
   }
 
+  const currentAccentColor = accentColors[currentIndex % accentColors.length];
+
   return (
     <section
-      className={`section relative ${className}`}
+      className={`py-16 md:py-24 px-6 ${className}`}
       style={getBackgroundStyle(backgroundColor)}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="container">
-        <SectionHeader title={title} subtitle={subtitle} />
+      <div className="container mx-auto">
+        <SectionHeader title={title} subtitle={subtitle} isDarkBackground={isDarkBackground} />
 
         <div
           className="relative max-w-5xl mx-auto"
@@ -590,19 +707,21 @@ export const TestimonialsCarouselLarge = ({
           {/* Navigation Arrows - Absolute positioned on sides */}
           <button
             onClick={goToPrevious}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 lg:-translate-x-16 w-12 h-12 rounded-full bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--surface-hover)] hover:border-[var(--border-hover)] hover:scale-110 transition-all z-10 disabled:opacity-30 disabled:cursor-not-allowed"
+            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 lg:-translate-x-16 w-14 h-14 flex items-center justify-center bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all z-10 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-x-[-1rem] disabled:hover:translate-y-[-50%] disabled:hover:shadow-[4px_4px_0_0_#000]"
             aria-label="Previous testimonial"
             disabled={testimonials.length <= 1 || isTransitioning}
+            style={{ transform: "translate(-1rem, -50%)" }}
           >
-            <ChevronLeftIcon className="w-6 h-6" />
+            <ChevronLeftIcon className="w-7 h-7 text-black" />
           </button>
           <button
             onClick={goToNext}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 lg:translate-x-16 w-12 h-12 rounded-full bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--surface-hover)] hover:border-[var(--border-hover)] hover:scale-110 transition-all z-10 disabled:opacity-30 disabled:cursor-not-allowed"
+            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 lg:translate-x-16 w-14 h-14 flex items-center justify-center bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all z-10 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-x-[1rem] disabled:hover:translate-y-[-50%] disabled:hover:shadow-[4px_4px_0_0_#000]"
             aria-label="Next testimonial"
             disabled={testimonials.length <= 1 || isTransitioning}
+            style={{ transform: "translate(1rem, -50%)" }}
           >
-            <ChevronRightIcon className="w-6 h-6" />
+            <ChevronRightIcon className="w-7 h-7 text-black" />
           </button>
 
           {/* Testimonial Card */}
@@ -612,28 +731,35 @@ export const TestimonialsCarouselLarge = ({
               isTransitioning ? "opacity-0" : "opacity-100"
             }`}
           >
-            <TestimonialCard testimonial={currentTestimonial} size="large" className="shadow-2xl" />
+            <TestimonialCard
+              testimonial={currentTestimonial}
+              size="large"
+              accentColor={currentAccentColor}
+            />
           </div>
         </div>
 
         {/* Dot Indicators */}
         {testimonials.length > 1 && (
           <div className="flex justify-center gap-2 mt-12" role="tablist" aria-label="Testimonial indicators">
-            {testimonials.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => goToIndex(index)}
-                disabled={isTransitioning}
-                className={`w-2 h-2 rounded-full transition-all ${
-                  index === currentIndex
-                    ? "bg-[var(--accent-violet)] w-6"
-                    : "bg-[var(--border-hover)] hover:bg-[var(--foreground-subtle)]"
-                }`}
-                aria-label={`Go to testimonial ${index + 1}`}
-                aria-selected={index === currentIndex}
-                role="tab"
-              />
-            ))}
+            {testimonials.map((_, index) => {
+              const isActive = index === currentIndex;
+              const dotColor = accentColors[index % accentColors.length];
+              return (
+                <button
+                  key={index}
+                  onClick={() => goToIndex(index)}
+                  disabled={isTransitioning}
+                  className={`h-3 border-[2px] border-black transition-all ${
+                    isActive ? "w-8" : "w-3 hover:scale-110"
+                  }`}
+                  style={{ backgroundColor: isActive ? dotColor : colors.gray }}
+                  aria-label={`Go to testimonial ${index + 1}`}
+                  aria-selected={isActive}
+                  role="tab"
+                />
+              );
+            })}
           </div>
         )}
       </div>
@@ -642,7 +768,7 @@ export const TestimonialsCarouselLarge = ({
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
-// DEFAULT EXPORT - All variations
+// EXPORTS
 // ═══════════════════════════════════════════════════════════════════════════
 
 export default {

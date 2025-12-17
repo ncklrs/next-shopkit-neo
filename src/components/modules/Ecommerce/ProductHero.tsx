@@ -2,31 +2,62 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Button from "@/components/ui/Button";
-import Badge from "@/components/ui/Badge";
 import { CheckIcon, ShoppingCartIcon, HeartIcon, StarIcon } from "@/components/icons";
 
-// Shared background style mapper
+/**
+ * ProductHero - Neobrutalism Style
+ * Product detail hero section with bold borders, hard shadows, and accent colors
+ */
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NEOBRUTALISM COLORS
+// ═══════════════════════════════════════════════════════════════════════════
+
+const colors = {
+  yellow: "#FFE566",
+  coral: "#FF6B6B",
+  violet: "#9B8CFF",
+  cyan: "#00D4FF",
+  cream: "#FFF9F0",
+  gray: "#F5F5F5",
+  black: "#000000",
+  white: "#FFFFFF",
+  emerald: "#10B981",
+  rose: "#F43F5E",
+};
+
+const accentColors = [colors.yellow, colors.coral, colors.violet, colors.cyan];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════════════════════
+
 function getBackgroundStyle(backgroundColor?: string): React.CSSProperties | undefined {
   if (!backgroundColor) return undefined;
 
   const colorMap: Record<string, string> = {
-    white: "var(--background)",
-    default: "var(--background)",
-    gray: "var(--background-secondary)",
-    secondary: "var(--background-secondary)",
-    primary: "var(--background-tertiary)",
-    tertiary: "var(--background-tertiary)",
+    white: colors.white,
+    default: colors.white,
+    gray: colors.gray,
+    secondary: colors.cream,
+    cream: colors.cream,
+    primary: colors.gray,
+    tertiary: colors.gray,
+    dark: colors.black,
     transparent: "transparent",
+    yellow: colors.yellow,
+    coral: colors.coral,
+    violet: colors.violet,
+    cyan: colors.cyan,
   };
 
   const mappedColor = colorMap[backgroundColor.toLowerCase()];
-  if (mappedColor) {
-    return { backgroundColor: mappedColor };
-  }
-
-  return { backgroundColor };
+  return mappedColor ? { backgroundColor: mappedColor } : { backgroundColor };
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TYPES
+// ═══════════════════════════════════════════════════════════════════════════
 
 interface ProductImage {
   src: string;
@@ -82,6 +113,10 @@ interface ProductHeroProps {
   onAddToCart?: (variantId: string) => void;
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// COMPONENT
+// ═══════════════════════════════════════════════════════════════════════════
+
 export function ProductHero({
   badge,
   productName,
@@ -110,7 +145,7 @@ export function ProductHero({
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
-    safeVariants.forEach(variant => {
+    safeVariants.forEach((variant) => {
       if (variant.selectedOption) {
         initial[variant.name] = variant.selectedOption;
       } else if (variant.options && variant.options.length > 0) {
@@ -131,10 +166,10 @@ export function ProductHero({
     }
 
     // Get the selected option values in order
-    const selectedValues = safeVariants.map(v => selectedVariants[v.name]).filter(Boolean);
+    const selectedValues = safeVariants.map((v) => selectedVariants[v.name]).filter(Boolean);
 
     // Find matching variant
-    const matchingVariant = safeShopifyVariants.find(sv => {
+    const matchingVariant = safeShopifyVariants.find((sv) => {
       const variantOptions = [sv.option1, sv.option2, sv.option3].filter(Boolean);
       return selectedValues.every((val, idx) => variantOptions[idx] === val);
     });
@@ -150,7 +185,7 @@ export function ProductHero({
   };
 
   const handleVariantChange = (variantName: string, option: string) => {
-    setSelectedVariants(prev => ({ ...prev, [variantName]: option }));
+    setSelectedVariants((prev) => ({ ...prev, [variantName]: option }));
   };
 
   const handleAddToCart = () => {
@@ -168,17 +203,16 @@ export function ProductHero({
     ? Math.round(((Number(compareAtPrice) - Number(price)) / Number(compareAtPrice)) * 100)
     : 0;
 
+  const isDarkBackground = backgroundColor === "dark";
+
   return (
-    <section
-      className={`section ${spacingMap[spacing]}`}
-      style={getBackgroundStyle(backgroundColor)}
-    >
+    <section className={`${spacingMap[spacing]}`} style={getBackgroundStyle(backgroundColor)}>
       <div className="container mx-auto">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
           {/* Product Gallery */}
           <div className="space-y-4">
             {/* Main Image */}
-            <div className="relative aspect-square rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--surface)]">
+            <div className="relative aspect-square overflow-hidden bg-white border-[4px] border-black shadow-[8px_8px_0_0_#000]">
               {safeImages.length > 0 ? (
                 <Image
                   src={safeImages[selectedImage].src}
@@ -189,14 +223,22 @@ export function ProductHero({
                   priority
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-[var(--surface-elevated)]">
-                  <span className="text-[var(--foreground-muted)]">No image</span>
+                <div
+                  className="w-full h-full flex items-center justify-center"
+                  style={{ backgroundColor: colors.gray }}
+                >
+                  <span style={{ color: "rgba(0,0,0,0.5)" }}>No image</span>
                 </div>
               )}
 
               {badge && (
-                <div className="absolute top-4 left-4">
-                  <Badge variant="gradient">{badge}</Badge>
+                <div
+                  className="absolute top-4 left-4 px-4 py-2 border-[3px] border-black shadow-[4px_4px_0_0_#000]"
+                  style={{ backgroundColor: colors.coral }}
+                >
+                  <span className="text-xs font-black uppercase tracking-wider text-black">
+                    {badge}
+                  </span>
                 </div>
               )}
             </div>
@@ -208,11 +250,14 @@ export function ProductHero({
                   <button
                     key={index}
                     onClick={() => setSelectedImage(index)}
-                    className={`relative aspect-square rounded-lg overflow-hidden border-2 transition-all ${
+                    className={`relative aspect-square overflow-hidden border-[3px] border-black transition-all ${
                       selectedImage === index
-                        ? "border-[var(--accent-cyan)] ring-2 ring-[var(--accent-cyan)] ring-opacity-30"
-                        : "border-[var(--border)] hover:border-[var(--border-hover)]"
+                        ? "shadow-[4px_4px_0_0_#000] translate-x-[-2px] translate-y-[-2px]"
+                        : "shadow-[2px_2px_0_0_#000] hover:shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px]"
                     }`}
+                    style={{
+                      backgroundColor: selectedImage === index ? colors.cyan : colors.white,
+                    }}
                   >
                     <Image
                       src={image.src}
@@ -231,24 +276,33 @@ export function ProductHero({
           <div className="space-y-6">
             {/* Product Name */}
             <div>
-              <h1 className="display-md mb-3">{productName}</h1>
+              <h1
+                className="text-4xl md:text-5xl font-black uppercase tracking-tight mb-4"
+                style={{ color: isDarkBackground ? colors.white : colors.black }}
+              >
+                {productName}
+              </h1>
 
               {/* Rating */}
               {reviewCount !== undefined && (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1">
                     {[...Array(5)].map((_, i) => (
-                      <StarIcon
+                      <div
                         key={i}
-                        className={`w-5 h-5 ${
-                          i < Math.floor(rating)
-                            ? "text-[var(--accent-amber)] fill-current"
-                            : "text-[var(--foreground-subtle)]"
-                        }`}
-                      />
+                        className="w-6 h-6 flex items-center justify-center border-[2px] border-black"
+                        style={{
+                          backgroundColor: i < Math.floor(rating) ? colors.yellow : colors.gray,
+                        }}
+                      >
+                        <StarIcon className="w-4 h-4" style={{ color: colors.black }} />
+                      </div>
                     ))}
                   </div>
-                  <span className="text-sm text-[var(--foreground-muted)]">
+                  <span
+                    className="text-sm font-bold"
+                    style={{ color: isDarkBackground ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)" }}
+                  >
                     {rating.toFixed(1)} ({reviewCount} reviews)
                   </span>
                 </div>
@@ -256,99 +310,149 @@ export function ProductHero({
             </div>
 
             {/* Price */}
-            <div className="flex items-baseline gap-3">
-              <span className="text-5xl font-bold text-gradient">
-                {typeof price === "number" ? `$${price}` : price}
-              </span>
+            <div className="flex items-center gap-4 flex-wrap">
+              <div
+                className="inline-block px-6 py-3 border-[3px] border-black shadow-[4px_4px_0_0_#000]"
+                style={{ backgroundColor: colors.yellow }}
+              >
+                <span className="text-4xl md:text-5xl font-black text-black">
+                  {typeof price === "number" ? `$${price}` : price}
+                </span>
+              </div>
               {hasDiscount && (
                 <>
-                  <span className="text-2xl text-[var(--foreground-muted)] line-through">
+                  <span
+                    className="text-2xl font-bold line-through"
+                    style={{ color: "rgba(0,0,0,0.4)" }}
+                  >
                     {typeof compareAtPrice === "number" ? `$${compareAtPrice}` : compareAtPrice}
                   </span>
-                  <Badge variant="success">Save {discountPercent}%</Badge>
+                  <div
+                    className="px-3 py-1 border-[2px] border-black"
+                    style={{ backgroundColor: colors.coral }}
+                  >
+                    <span className="text-sm font-black text-black">Save {discountPercent}%</span>
+                  </div>
                 </>
               )}
             </div>
 
             {/* Description */}
             {description && (
-              <p className="body-lg text-[var(--foreground-muted)]">{description}</p>
+              <p
+                className="text-lg"
+                style={{ color: isDarkBackground ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)" }}
+              >
+                {description}
+              </p>
             )}
 
             {/* Variants */}
             {safeVariants.length > 0 && (
               <div className="space-y-4">
-                {safeVariants.map((variant) => (
-                  <div key={variant.id}>
-                    <label className="block text-sm font-medium mb-2">
-                      {variant.name}
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      {(variant.options || []).map((option) => (
-                        <button
-                          key={option}
-                          onClick={() => handleVariantChange(variant.name, option)}
-                          className={`px-4 py-2 rounded-lg border-2 transition-all ${
-                            selectedVariants[variant.name] === option
-                              ? "border-[var(--accent-cyan)] bg-[var(--accent-cyan)] bg-opacity-10 text-[var(--accent-cyan)]"
-                              : "border-[var(--border)] hover:border-[var(--border-hover)]"
-                          }`}
-                        >
-                          {option}
-                        </button>
-                      ))}
+                {safeVariants.map((variant, variantIndex) => {
+                  const accentColor = accentColors[variantIndex % accentColors.length];
+                  return (
+                    <div key={variant.id}>
+                      <label
+                        className="block text-sm font-black uppercase tracking-wider mb-3"
+                        style={{ color: isDarkBackground ? colors.white : colors.black }}
+                      >
+                        {variant.name}
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {(variant.options || []).map((option) => (
+                          <button
+                            key={option}
+                            onClick={() => handleVariantChange(variant.name, option)}
+                            className={`px-4 py-2 border-[3px] border-black font-bold transition-all ${
+                              selectedVariants[variant.name] === option
+                                ? "shadow-[4px_4px_0_0_#000] translate-x-[-2px] translate-y-[-2px]"
+                                : "shadow-[2px_2px_0_0_#000] hover:shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px]"
+                            }`}
+                            style={{
+                              backgroundColor:
+                                selectedVariants[variant.name] === option
+                                  ? accentColor
+                                  : colors.white,
+                              color: colors.black,
+                            }}
+                          >
+                            {option}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
             {/* Stock Status */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <div
-                className={`w-3 h-3 rounded-full ${
-                  inStock ? "bg-[var(--accent-emerald)]" : "bg-[var(--accent-rose)]"
-                }`}
+                className="w-4 h-4 border-[2px] border-black"
+                style={{ backgroundColor: inStock ? colors.emerald : colors.rose }}
               />
-              <span className="text-sm font-medium">
+              <span
+                className="text-sm font-black uppercase tracking-wider"
+                style={{ color: isDarkBackground ? colors.white : colors.black }}
+              >
                 {inStock ? "In Stock" : "Out of Stock"}
               </span>
             </div>
 
             {/* CTA Buttons */}
-            <div className="flex gap-3">
-              <Button
-                variant="primary"
-                size="lg"
-                className="flex-1"
+            <div className="flex gap-4">
+              <button
                 onClick={handleAddToCart}
                 disabled={!inStock || !canAddToCart}
-                leftIcon={<ShoppingCartIcon className="w-5 h-5" />}
+                className="flex-1 flex items-center justify-center gap-3 px-8 py-4 font-black uppercase tracking-wider text-black border-[3px] border-black shadow-[6px_6px_0_0_#000] hover:translate-x-[-3px] hover:translate-y-[-3px] hover:shadow-[9px_9px_0_0_#000] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[6px_6px_0_0_#000]"
+                style={{ backgroundColor: colors.cyan }}
               >
+                <ShoppingCartIcon className="w-5 h-5" />
                 {ctaText}
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                leftIcon={<HeartIcon className="w-5 h-5" />}
+              </button>
+              <button
+                className="flex items-center justify-center gap-3 px-6 py-4 font-black uppercase tracking-wider border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all"
+                style={{
+                  backgroundColor: colors.white,
+                  color: colors.black,
+                }}
               >
+                <HeartIcon className="w-5 h-5" />
                 Save
-              </Button>
+              </button>
             </div>
 
             {/* Trust Badges */}
             {safeTrustBadges.length > 0 && (
-              <div className="pt-6 border-t border-[var(--border)]">
+              <div
+                className="pt-6 border-t-[3px]"
+                style={{ borderColor: isDarkBackground ? "rgba(255,255,255,0.2)" : colors.black }}
+              >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {safeTrustBadges.map((badge, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center gap-3 text-sm text-[var(--foreground-muted)]"
-                    >
-                      <CheckIcon className="w-5 h-5 text-[var(--accent-emerald)] flex-shrink-0" />
-                      <span>{badge.text}</span>
-                    </div>
-                  ))}
+                  {safeTrustBadges.map((badge, index) => {
+                    const accentColor = accentColors[index % accentColors.length];
+                    return (
+                      <div key={index} className="flex items-center gap-3">
+                        <div
+                          className="w-6 h-6 flex items-center justify-center border-[2px] border-black flex-shrink-0"
+                          style={{ backgroundColor: accentColor }}
+                        >
+                          <CheckIcon className="w-4 h-4" style={{ color: colors.black }} />
+                        </div>
+                        <span
+                          className="text-sm font-bold"
+                          style={{
+                            color: isDarkBackground ? "rgba(255,255,255,0.8)" : "rgba(0,0,0,0.7)",
+                          }}
+                        >
+                          {badge.text}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}

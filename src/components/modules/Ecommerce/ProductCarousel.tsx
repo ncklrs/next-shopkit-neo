@@ -3,30 +3,60 @@
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import Button from "@/components/ui/Button";
-import Badge from "@/components/ui/Badge";
 import { ArrowLeftIcon, ArrowRightIcon, ShoppingCartIcon, StarIcon } from "@/components/icons";
+
+/**
+ * ProductCarousel - Neobrutalism Style
+ * Horizontal scrolling product carousel with bold borders and hard shadows
+ */
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NEOBRUTALISM COLORS
+// ═══════════════════════════════════════════════════════════════════════════
+
+const colors = {
+  yellow: "#FFE566",
+  coral: "#FF6B6B",
+  violet: "#9B8CFF",
+  cyan: "#00D4FF",
+  cream: "#FFF9F0",
+  gray: "#F5F5F5",
+  black: "#000000",
+  white: "#FFFFFF",
+};
+
+const accentColors = [colors.yellow, colors.coral, colors.violet, colors.cyan];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════════════════════
 
 function getBackgroundStyle(backgroundColor?: string): React.CSSProperties | undefined {
   if (!backgroundColor) return undefined;
 
   const colorMap: Record<string, string> = {
-    white: "var(--background)",
-    default: "var(--background)",
-    gray: "var(--background-secondary)",
-    secondary: "var(--background-secondary)",
-    primary: "var(--background-tertiary)",
-    tertiary: "var(--background-tertiary)",
+    white: colors.white,
+    default: colors.white,
+    gray: colors.gray,
+    secondary: colors.cream,
+    cream: colors.cream,
+    primary: colors.gray,
+    tertiary: colors.gray,
+    dark: colors.black,
     transparent: "transparent",
+    yellow: colors.yellow,
+    coral: colors.coral,
+    violet: colors.violet,
+    cyan: colors.cyan,
   };
 
   const mappedColor = colorMap[backgroundColor.toLowerCase()];
-  if (mappedColor) {
-    return { backgroundColor: mappedColor };
-  }
-
-  return { backgroundColor };
+  return mappedColor ? { backgroundColor: mappedColor } : { backgroundColor };
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TYPES
+// ═══════════════════════════════════════════════════════════════════════════
 
 interface Product {
   _id: string;
@@ -61,21 +91,40 @@ interface ProductCarouselProps {
   onAddToCart?: (productId: string) => void;
 }
 
-function ProductCard({ product, onAddToCart, isPriority = false }: {
+// ═══════════════════════════════════════════════════════════════════════════
+// PRODUCT CARD COMPONENT
+// ═══════════════════════════════════════════════════════════════════════════
+
+function ProductCard({
+  product,
+  index,
+  onAddToCart,
+  isPriority = false,
+}: {
   product: Product;
+  index: number;
   onAddToCart?: (productId: string) => void;
   isPriority?: boolean;
 }) {
-  const hasDiscount = product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price);
+  const accentColor = accentColors[index % accentColors.length];
+  const hasDiscount =
+    product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price);
   const discountPercent = hasDiscount
-    ? Math.round(((Number(product.compareAtPrice) - Number(product.price)) / Number(product.compareAtPrice)) * 100)
+    ? Math.round(
+        ((Number(product.compareAtPrice) - Number(product.price)) /
+          Number(product.compareAtPrice)) *
+          100
+      )
     : 0;
   const isOutOfStock = product.availableForSale === false;
   const productUrl = `/products/${product.slug}`;
 
   return (
     <div className="flex-shrink-0 w-80 group">
-      <div className="bg-[var(--surface)] rounded-2xl border border-[var(--border)] overflow-hidden transition-all duration-300 hover:border-[var(--border-hover)] hover:shadow-2xl hover:-translate-y-1">
+      <div className="bg-white border-[3px] border-black shadow-[6px_6px_0_0_#000] hover:translate-x-[-3px] hover:translate-y-[-3px] hover:shadow-[9px_9px_0_0_#000] transition-all overflow-hidden">
+        {/* Accent bar at top */}
+        <div className="h-2 w-full" style={{ backgroundColor: accentColor }} />
+
         {/* Product Image */}
         <Link href={productUrl} className="relative aspect-square overflow-hidden block">
           {product.image ? (
@@ -88,33 +137,53 @@ function ProductCard({ product, onAddToCart, isPriority = false }: {
               priority={isPriority}
             />
           ) : (
-            <div className="w-full h-full bg-[var(--surface-elevated)] flex items-center justify-center">
-              <span className="text-[var(--foreground-muted)]">No image</span>
+            <div
+              className="w-full h-full flex items-center justify-center"
+              style={{ backgroundColor: colors.gray }}
+            >
+              <span style={{ color: "rgba(0,0,0,0.5)" }}>No image</span>
             </div>
           )}
 
           {/* Badges */}
           <div className="absolute top-3 left-3 flex flex-col gap-2">
             {product.badge && (
-              <Badge variant="gradient">{product.badge}</Badge>
+              <div
+                className="px-3 py-1 border-[2px] border-black shadow-[2px_2px_0_0_#000]"
+                style={{ backgroundColor: colors.violet }}
+              >
+                <span className="text-xs font-black uppercase tracking-wider text-black">
+                  {product.badge}
+                </span>
+              </div>
             )}
             {isOutOfStock && (
-              <span className="px-2 py-1 text-xs font-semibold uppercase tracking-wide bg-[var(--foreground-muted)] text-white rounded">
-                Out of Stock
-              </span>
+              <div
+                className="px-3 py-1 border-[2px] border-black"
+                style={{ backgroundColor: colors.gray }}
+              >
+                <span className="text-xs font-black uppercase tracking-wider text-black">
+                  Out of Stock
+                </span>
+              </div>
             )}
           </div>
           {hasDiscount && (
             <div className="absolute top-3 right-3">
-              <Badge variant="success">-{discountPercent}%</Badge>
+              <div
+                className="px-3 py-1 border-[2px] border-black shadow-[2px_2px_0_0_#000]"
+                style={{ backgroundColor: colors.coral }}
+              >
+                <span className="text-xs font-black text-black">-{discountPercent}%</span>
+              </div>
             </div>
           )}
         </Link>
 
         {/* Product Details */}
-        <div className="p-5">
+        <div className="p-5 border-t-[3px] border-black">
           <Link href={productUrl}>
-            <h3 className="heading-sm mb-2 hover:text-[var(--accent-cyan)] transition-colors line-clamp-2">
+            <h3 className="font-black text-black uppercase tracking-tight text-lg mb-2 hover:opacity-70 transition-opacity line-clamp-2">
               {product.name}
             </h3>
           </Link>
@@ -123,17 +192,18 @@ function ProductCard({ product, onAddToCart, isPriority = false }: {
           {product.rating !== undefined && (
             <div className="flex items-center gap-1 mb-3">
               {[...Array(5)].map((_, i) => (
-                <StarIcon
+                <div
                   key={i}
-                  className={`w-4 h-4 ${
-                    i < Math.floor(product.rating!)
-                      ? "text-[var(--accent-amber)] fill-current"
-                      : "text-[var(--foreground-subtle)]"
-                  }`}
-                />
+                  className="w-4 h-4 flex items-center justify-center border-[1px] border-black"
+                  style={{
+                    backgroundColor: i < Math.floor(product.rating!) ? colors.yellow : colors.gray,
+                  }}
+                >
+                  <StarIcon className="w-3 h-3" style={{ color: colors.black }} />
+                </div>
               ))}
               {product.reviewCount !== undefined && (
-                <span className="text-xs text-[var(--foreground-muted)] ml-1">
+                <span className="text-xs font-bold ml-1" style={{ color: "rgba(0,0,0,0.5)" }}>
                   ({product.reviewCount})
                 </span>
               )}
@@ -141,37 +211,47 @@ function ProductCard({ product, onAddToCart, isPriority = false }: {
           )}
 
           {/* Price */}
-          <div className="flex items-baseline gap-2 mb-3">
-            <span className="text-2xl font-bold text-gradient">
-              {typeof product.price === "number" ? `$${product.price}` : product.price}
-            </span>
+          <div className="flex items-center gap-3 mb-4">
+            <div
+              className="inline-block px-3 py-1 border-[2px] border-black"
+              style={{ backgroundColor: colors.yellow }}
+            >
+              <span className="text-xl font-black text-black">
+                {typeof product.price === "number" ? `$${product.price}` : product.price}
+              </span>
+            </div>
             {hasDiscount && (
-              <span className="text-sm text-[var(--foreground-muted)] line-through">
-                {typeof product.compareAtPrice === "number" ? `$${product.compareAtPrice}` : product.compareAtPrice}
+              <span className="text-sm font-bold line-through" style={{ color: "rgba(0,0,0,0.4)" }}>
+                {typeof product.compareAtPrice === "number"
+                  ? `$${product.compareAtPrice}`
+                  : product.compareAtPrice}
               </span>
             )}
           </div>
 
           {/* Add to Cart Button */}
-          <Button
-            variant="secondary"
-            size="sm"
-            className="w-full"
+          <button
             onClick={() => {
               if (product.firstVariantId) {
                 onAddToCart?.(product.firstVariantId);
               }
             }}
             disabled={!product.firstVariantId || isOutOfStock}
-            leftIcon={<ShoppingCartIcon className="w-4 h-4" />}
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 font-black uppercase tracking-wider text-black border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[4px_4px_0_0_#000]"
+            style={{ backgroundColor: colors.cyan }}
           >
-            Add to Cart
-          </Button>
+            <ShoppingCartIcon className="w-4 h-4" />
+            <span className="text-sm">Add to Cart</span>
+          </button>
         </div>
       </div>
     </div>
   );
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MAIN COMPONENT
+// ═══════════════════════════════════════════════════════════════════════════
 
 export function ProductCarousel({
   badge,
@@ -182,11 +262,12 @@ export function ProductCarousel({
   autoplayInterval = 5000,
   spacing = "xl",
   backgroundColor,
-  onProductClick,
   onAddToCart,
 }: ProductCarouselProps) {
   const [scrollPosition, setScrollPosition] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const isDarkBackground = backgroundColor === "dark";
 
   const spacingMap = {
     sm: "py-12 px-4",
@@ -203,10 +284,7 @@ export function ProductCarousel({
     const newPosition =
       direction === "left"
         ? Math.max(0, scrollPosition - scrollAmount)
-        : Math.min(
-            container.scrollWidth - container.clientWidth,
-            scrollPosition + scrollAmount
-          );
+        : Math.min(container.scrollWidth - container.clientWidth, scrollPosition + scrollAmount);
 
     container.scrollTo({ left: newPosition, behavior: "smooth" });
     setScrollPosition(newPosition);
@@ -252,43 +330,69 @@ export function ProductCarousel({
     scrollPosition < scrollContainerRef.current.scrollWidth - scrollContainerRef.current.clientWidth;
 
   return (
-    <section
-      className={`section ${spacingMap[spacing]}`}
-      style={getBackgroundStyle(backgroundColor)}
-    >
+    <section className={`${spacingMap[spacing]}`} style={getBackgroundStyle(backgroundColor)}>
       <div className="container mx-auto">
         {/* Section Header */}
         <div className="flex items-end justify-between mb-12">
           <div className="max-w-3xl">
             {badge && (
-              <Badge variant="gradient" className="mb-4">
-                {badge}
-              </Badge>
+              <div
+                className="inline-block px-4 py-2 mb-6 border-[3px] border-black shadow-[4px_4px_0_0_#000]"
+                style={{ backgroundColor: colors.cyan }}
+              >
+                <span className="text-xs font-black uppercase tracking-wider text-black">
+                  {badge}
+                </span>
+              </div>
             )}
-            {heading && <h2 className="display-lg mb-4">{heading}</h2>}
+            {heading && (
+              <h2
+                className="text-4xl md:text-5xl font-black uppercase tracking-tight mb-4"
+                style={{ color: isDarkBackground ? colors.white : colors.black }}
+              >
+                {heading}
+              </h2>
+            )}
             {subheading && (
-              <p className="body-lg text-[var(--foreground-muted)]">{subheading}</p>
+              <p
+                className="text-lg"
+                style={{ color: isDarkBackground ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)" }}
+              >
+                {subheading}
+              </p>
+            )}
+            {/* Decorative underline */}
+            {(heading || subheading) && (
+              <div className="mt-6 flex gap-2">
+                {accentColors.map((color, i) => (
+                  <div
+                    key={i}
+                    className="w-10 h-2 border-[2px] border-black"
+                    style={{ backgroundColor: color }}
+                  />
+                ))}
+              </div>
             )}
           </div>
 
           {/* Navigation Arrows */}
-          <div className="hidden md:flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
+          <div className="hidden md:flex gap-3">
+            <button
               onClick={() => scroll("left")}
               disabled={!canScrollLeft}
+              className="w-12 h-12 flex items-center justify-center border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[4px_4px_0_0_#000]"
+              style={{ backgroundColor: colors.white }}
             >
-              <ArrowLeftIcon className="w-5 h-5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
+              <ArrowLeftIcon className="w-5 h-5 text-black" />
+            </button>
+            <button
               onClick={() => scroll("right")}
               disabled={!canScrollRight}
+              className="w-12 h-12 flex items-center justify-center border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[4px_4px_0_0_#000]"
+              style={{ backgroundColor: colors.yellow }}
             >
-              <ArrowRightIcon className="w-5 h-5" />
-            </Button>
+              <ArrowRightIcon className="w-5 h-5 text-black" />
+            </button>
           </div>
         </div>
 
@@ -296,46 +400,39 @@ export function ProductCarousel({
         <div className="relative">
           <div
             ref={scrollContainerRef}
-            className="flex gap-6 overflow-x-auto scrollbar-hide scroll-smooth"
+            className="flex gap-6 overflow-x-auto scrollbar-hide scroll-smooth pb-4"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
             {products.map((product, index) => (
               <ProductCard
                 key={product._id}
                 product={product}
+                index={index}
                 onAddToCart={onAddToCart}
                 isPriority={index === 0}
               />
             ))}
           </div>
-
-          {/* Gradient Overlays */}
-          {canScrollLeft && (
-            <div className="hidden md:block absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-[var(--background)] to-transparent pointer-events-none" />
-          )}
-          {canScrollRight && (
-            <div className="hidden md:block absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-[var(--background)] to-transparent pointer-events-none" />
-          )}
         </div>
 
         {/* Mobile Navigation */}
-        <div className="flex md:hidden justify-center gap-2 mt-6">
-          <Button
-            variant="outline"
-            size="sm"
+        <div className="flex md:hidden justify-center gap-3 mt-6">
+          <button
             onClick={() => scroll("left")}
             disabled={!canScrollLeft}
+            className="w-12 h-12 flex items-center justify-center border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[4px_4px_0_0_#000]"
+            style={{ backgroundColor: colors.white }}
           >
-            <ArrowLeftIcon className="w-5 h-5" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
+            <ArrowLeftIcon className="w-5 h-5 text-black" />
+          </button>
+          <button
             onClick={() => scroll("right")}
             disabled={!canScrollRight}
+            className="w-12 h-12 flex items-center justify-center border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[4px_4px_0_0_#000]"
+            style={{ backgroundColor: colors.yellow }}
           >
-            <ArrowRightIcon className="w-5 h-5" />
-          </Button>
+            <ArrowRightIcon className="w-5 h-5 text-black" />
+          </button>
         </div>
       </div>
     </section>

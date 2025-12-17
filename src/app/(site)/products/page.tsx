@@ -4,8 +4,8 @@ import ProductGrid from "@/components/ProductGrid";
 import { ProductListTracker } from "@/components/analytics/ProductListTracker";
 
 export const metadata = {
-  title: "Products | Shop",
-  description: "Browse our collection of products",
+  title: "Products | NeoShop",
+  description: "Browse our collection of bold, exceptional products",
 };
 
 const isPlaceholder = () =>
@@ -30,7 +30,7 @@ export default async function ProductsPage() {
   }));
 
   return (
-    <main className="min-h-screen bg-[var(--background-warm)]">
+    <main className="min-h-screen bg-[#F5F5F5]">
       {/* Analytics: Track products list view */}
       {products.length > 0 && (
         <ProductListTracker
@@ -39,21 +39,21 @@ export default async function ProductsPage() {
           products={trackingProducts}
         />
       )}
-      <section className="section py-16 md:py-24">
-        <div className="container max-w-7xl mx-auto px-6 md:px-8">
-          {/* Luxury Header */}
-          <div className="text-center mb-16 md:mb-20">
-            <h1 className="font-serif font-light text-5xl md:text-6xl lg:text-7xl tracking-wider mb-6 text-[var(--foreground)]">
-              Products
-            </h1>
-            <p className="text-base md:text-lg tracking-wide text-[var(--foreground-subtle)] max-w-2xl mx-auto font-light">
-              Discover our curated collection of exceptional pieces
-            </p>
-          </div>
 
+      {/* Products Title Banner - Violet neobrutalist style */}
+      <section className="bg-[#9B8CFF] border-y-4 border-black py-4">
+        <div className="container">
+          <h1 className="text-center font-black text-2xl md:text-3xl tracking-[0.15em] uppercase text-white drop-shadow-[2px_2px_0_rgba(0,0,0,0.3)]">
+            ALL PRODUCTS
+          </h1>
+        </div>
+      </section>
+
+      <section className="py-8 md:py-12">
+        <div className="container">
           {products.length === 0 ? (
-            <div className="text-center py-20">
-              <p className="text-base tracking-wide text-[var(--foreground-subtle)] font-light">
+            <div className="text-center py-20 bg-white border-3 border-black shadow-[4px_4px_0_0_#000]">
+              <p className="font-bold text-xl mb-4">
                 {isPlaceholder()
                   ? "Configure your Shopify credentials to display products"
                   : "No products found"}

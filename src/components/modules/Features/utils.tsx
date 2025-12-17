@@ -116,15 +116,21 @@ export function getSpacingClass(spacing?: string): string {
 
 export function getBackgroundClass(variant?: string): string {
   const backgroundMap: Record<string, string> = {
-    default: "bg-[var(--background)]",
-    white: "bg-[var(--background)]",
-    secondary: "bg-[var(--background-secondary)]",
-    gray: "bg-[var(--background-secondary)]",
-    muted: "bg-[var(--background-secondary)]",
-    tertiary: "bg-[var(--background-tertiary)]",
-    primary: "bg-[var(--background-tertiary)]",
-    accent: "bg-[var(--background-tertiary)]",
-    gradient: "bg-gradient-to-b from-[var(--background)] to-[var(--background-secondary)]",
+    default: "bg-[#F5F5F5]",
+    white: "bg-white",
+    cream: "bg-[#FFF9F0]",
+    yellow: "bg-[#FFE566]",
+    coral: "bg-[#FF6B6B]",
+    violet: "bg-[#9B8CFF]",
+    cyan: "bg-[#00D4FF]",
+    // Legacy mappings for backward compatibility
+    secondary: "bg-[#FFF9F0]",
+    gray: "bg-[#F5F5F5]",
+    muted: "bg-[#F5F5F5]",
+    tertiary: "bg-[#FFE566]",
+    primary: "bg-[#FFE566]",
+    accent: "bg-[#9B8CFF]",
+    gradient: "bg-[#FFF9F0]",
   };
   return backgroundMap[variant || "default"] || backgroundMap.default;
 }

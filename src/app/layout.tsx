@@ -25,11 +25,11 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "LUX - Curated Luxury",
-  description: "Discover exceptional pieces curated for the discerning eye. Timeless design meets uncompromising quality.",
+  title: "NeoShop - Bold E-Commerce",
+  description: "Discover bold designs and exceptional products. Where style meets attitude.",
   openGraph: {
-    title: "LUX - Curated Luxury",
-    description: "Discover exceptional pieces curated for the discerning eye. Timeless design meets uncompromising quality.",
+    title: "NeoShop - Bold E-Commerce",
+    description: "Discover bold designs and exceptional products. Where style meets attitude.",
     type: "website",
   },
 };

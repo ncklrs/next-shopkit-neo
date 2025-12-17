@@ -2,30 +2,61 @@
 
 import { useRef, useState, useEffect } from "react";
 import Image from "next/image";
-import Button from "@/components/ui/Button";
-import Badge from "@/components/ui/Badge";
+import Link from "next/link";
 import { ArrowLeftIcon, ArrowRightIcon, ShoppingCartIcon, StarIcon } from "@/components/icons";
+
+/**
+ * RelatedProducts - Neobrutalism Style
+ * Related products carousel/grid with bold borders and hard shadows
+ */
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NEOBRUTALISM COLORS
+// ═══════════════════════════════════════════════════════════════════════════
+
+const colors = {
+  yellow: "#FFE566",
+  coral: "#FF6B6B",
+  violet: "#9B8CFF",
+  cyan: "#00D4FF",
+  cream: "#FFF9F0",
+  gray: "#F5F5F5",
+  black: "#000000",
+  white: "#FFFFFF",
+};
+
+const accentColors = [colors.yellow, colors.coral, colors.violet, colors.cyan];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════════════════════
 
 function getBackgroundStyle(backgroundColor?: string): React.CSSProperties | undefined {
   if (!backgroundColor) return undefined;
 
   const colorMap: Record<string, string> = {
-    white: "var(--background)",
-    default: "var(--background)",
-    gray: "var(--background-secondary)",
-    secondary: "var(--background-secondary)",
-    primary: "var(--background-tertiary)",
-    tertiary: "var(--background-tertiary)",
+    white: colors.white,
+    default: colors.white,
+    gray: colors.gray,
+    secondary: colors.cream,
+    cream: colors.cream,
+    primary: colors.gray,
+    tertiary: colors.gray,
+    dark: colors.black,
     transparent: "transparent",
+    yellow: colors.yellow,
+    coral: colors.coral,
+    violet: colors.violet,
+    cyan: colors.cyan,
   };
 
   const mappedColor = colorMap[backgroundColor.toLowerCase()];
-  if (mappedColor) {
-    return { backgroundColor: mappedColor };
-  }
-
-  return { backgroundColor };
+  return mappedColor ? { backgroundColor: mappedColor } : { backgroundColor };
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TYPES
+// ═══════════════════════════════════════════════════════════════════════════
 
 interface Product {
   _id: string;
@@ -56,26 +87,33 @@ interface RelatedProductsProps {
   onAddToCart?: (productId: string) => void;
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// PRODUCT CARD COMPONENT
+// ═══════════════════════════════════════════════════════════════════════════
+
 function ProductCard({
   product,
+  index,
   onAddToCart,
-  onClick,
 }: {
   product: Product;
+  index: number;
   onAddToCart?: (productId: string) => void;
-  onClick?: (product: Product) => void;
 }) {
-  const hasDiscount = product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price);
+  const accentColor = accentColors[index % accentColors.length];
+  const hasDiscount =
+    product.compareAtPrice && Number(product.compareAtPrice) > Number(product.price);
   const isOutOfStock = product.availableForSale === false;
+  const productUrl = `/products/${product.slug}`;
 
   return (
     <div className="flex-shrink-0 w-64 group">
-      <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] overflow-hidden transition-all duration-300 hover:border-[var(--border-hover)] hover:shadow-lg hover:-translate-y-1">
+      <div className="bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all overflow-hidden">
+        {/* Accent bar at top */}
+        <div className="h-1.5 w-full" style={{ backgroundColor: accentColor }} />
+
         {/* Product Image */}
-        <div
-          className="relative aspect-square overflow-hidden cursor-pointer"
-          onClick={() => onClick?.(product)}
-        >
+        <Link href={productUrl} className="relative aspect-square overflow-hidden block">
           {product.image ? (
             <Image
               src={product.image.src}
@@ -85,81 +123,108 @@ function ProductCard({
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
-            <div className="w-full h-full bg-[var(--surface-elevated)] flex items-center justify-center">
-              <span className="text-[var(--foreground-muted)] text-sm">No image</span>
+            <div
+              className="w-full h-full flex items-center justify-center"
+              style={{ backgroundColor: colors.gray }}
+            >
+              <span className="text-sm" style={{ color: "rgba(0,0,0,0.5)" }}>
+                No image
+              </span>
             </div>
           )}
 
           {/* Badges */}
           <div className="absolute top-2 left-2 flex flex-col gap-1">
             {product.badge && (
-              <Badge variant="gradient" className="text-xs">{product.badge}</Badge>
+              <div
+                className="px-2 py-1 border-[2px] border-black shadow-[2px_2px_0_0_#000]"
+                style={{ backgroundColor: colors.violet }}
+              >
+                <span className="text-xs font-black uppercase tracking-wider text-black">
+                  {product.badge}
+                </span>
+              </div>
             )}
             {isOutOfStock && (
-              <span className="px-2 py-1 text-xs font-semibold uppercase tracking-wide bg-[var(--foreground-muted)] text-white rounded">
-                Out of Stock
-              </span>
+              <div
+                className="px-2 py-1 border-[2px] border-black"
+                style={{ backgroundColor: colors.gray }}
+              >
+                <span className="text-xs font-black uppercase tracking-wider text-black">
+                  Out of Stock
+                </span>
+              </div>
             )}
           </div>
-        </div>
+        </Link>
 
         {/* Product Details */}
-        <div className="p-4">
-          <h3
-            className="text-sm font-semibold mb-2 cursor-pointer hover:text-[var(--accent-cyan)] transition-colors line-clamp-2"
-            onClick={() => onClick?.(product)}
-          >
-            {product.name}
-          </h3>
+        <div className="p-4 border-t-[3px] border-black">
+          <Link href={productUrl}>
+            <h3 className="text-sm font-black text-black uppercase tracking-tight mb-2 hover:opacity-70 transition-opacity line-clamp-2">
+              {product.name}
+            </h3>
+          </Link>
 
           {/* Rating */}
           {product.rating !== undefined && (
-            <div className="flex items-center gap-1 mb-2">
+            <div className="flex items-center gap-0.5 mb-2">
               {[...Array(5)].map((_, i) => (
-                <StarIcon
+                <div
                   key={i}
-                  className={`w-3 h-3 ${
-                    i < Math.floor(product.rating!)
-                      ? "text-[var(--accent-amber)] fill-current"
-                      : "text-[var(--foreground-subtle)]"
-                  }`}
-                />
+                  className="w-3 h-3 flex items-center justify-center border-[1px] border-black"
+                  style={{
+                    backgroundColor: i < Math.floor(product.rating!) ? colors.yellow : colors.gray,
+                  }}
+                >
+                  <StarIcon className="w-2 h-2" style={{ color: colors.black }} />
+                </div>
               ))}
             </div>
           )}
 
           {/* Price */}
-          <div className="flex items-baseline gap-2 mb-3">
-            <span className="text-lg font-bold text-gradient">
-              {typeof product.price === "number" ? `$${product.price}` : product.price}
-            </span>
+          <div className="flex items-center gap-2 mb-3">
+            <div
+              className="inline-block px-2 py-0.5 border-[2px] border-black"
+              style={{ backgroundColor: colors.yellow }}
+            >
+              <span className="text-base font-black text-black">
+                {typeof product.price === "number" ? `$${product.price}` : product.price}
+              </span>
+            </div>
             {hasDiscount && (
-              <span className="text-xs text-[var(--foreground-muted)] line-through">
-                {typeof product.compareAtPrice === "number" ? `$${product.compareAtPrice}` : product.compareAtPrice}
+              <span className="text-xs font-bold line-through" style={{ color: "rgba(0,0,0,0.4)" }}>
+                {typeof product.compareAtPrice === "number"
+                  ? `$${product.compareAtPrice}`
+                  : product.compareAtPrice}
               </span>
             )}
           </div>
 
           {/* Add to Cart Button */}
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full text-xs"
+          <button
             onClick={() => {
               if (product.firstVariantId) {
                 onAddToCart?.(product.firstVariantId);
               }
             }}
             disabled={!product.firstVariantId || isOutOfStock}
-            leftIcon={<ShoppingCartIcon className="w-3 h-3" />}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 font-black uppercase tracking-wider text-black border-[2px] border-black shadow-[3px_3px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[5px_5px_0_0_#000] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[3px_3px_0_0_#000]"
+            style={{ backgroundColor: colors.cyan }}
           >
-            Add to Cart
-          </Button>
+            <ShoppingCartIcon className="w-3 h-3" />
+            <span className="text-xs">Add</span>
+          </button>
         </div>
       </div>
     </div>
   );
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MAIN COMPONENT
+// ═══════════════════════════════════════════════════════════════════════════
 
 export function RelatedProducts({
   heading = "You May Also Like",
@@ -167,11 +232,12 @@ export function RelatedProducts({
   layout = "carousel",
   spacing = "lg",
   backgroundColor,
-  onProductClick,
   onAddToCart,
 }: RelatedProductsProps) {
   const [scrollPosition, setScrollPosition] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const isDarkBackground = backgroundColor === "dark";
 
   const spacingMap = {
     sm: "py-8 px-4",
@@ -188,10 +254,7 @@ export function RelatedProducts({
     const newPosition =
       direction === "left"
         ? Math.max(0, scrollPosition - scrollAmount)
-        : Math.min(
-            container.scrollWidth - container.clientWidth,
-            scrollPosition + scrollAmount
-          );
+        : Math.min(container.scrollWidth - container.clientWidth, scrollPosition + scrollAmount);
 
     container.scrollTo({ left: newPosition, behavior: "smooth" });
     setScrollPosition(newPosition);
@@ -216,20 +279,25 @@ export function RelatedProducts({
 
   if (layout === "grid") {
     return (
-      <section
-        className={`section ${spacingMap[spacing]}`}
-        style={getBackgroundStyle(backgroundColor)}
-      >
+      <section className={`${spacingMap[spacing]}`} style={getBackgroundStyle(backgroundColor)}>
         <div className="container mx-auto">
-          <h2 className="heading-lg mb-8">{heading}</h2>
+          <div className="flex items-center gap-4 mb-8">
+            <h2
+              className="text-3xl md:text-4xl font-black uppercase tracking-tight"
+              style={{ color: isDarkBackground ? colors.white : colors.black }}
+            >
+              {heading}
+            </h2>
+            <div className="flex-1 h-1 border-[2px] border-black" style={{ backgroundColor: colors.yellow }} />
+          </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {products.map((product) => (
+            {products.map((product, index) => (
               <ProductCard
                 key={product._id}
                 product={product}
+                index={index}
                 onAddToCart={onAddToCart}
-                onClick={onProductClick}
               />
             ))}
           </div>
@@ -239,32 +307,37 @@ export function RelatedProducts({
   }
 
   return (
-    <section
-      className={`section ${spacingMap[spacing]}`}
-      style={getBackgroundStyle(backgroundColor)}
-    >
+    <section className={`${spacingMap[spacing]}`} style={getBackgroundStyle(backgroundColor)}>
       <div className="container mx-auto">
         <div className="flex items-center justify-between mb-8">
-          <h2 className="heading-lg">{heading}</h2>
+          <div className="flex items-center gap-4 flex-1">
+            <h2
+              className="text-3xl md:text-4xl font-black uppercase tracking-tight"
+              style={{ color: isDarkBackground ? colors.white : colors.black }}
+            >
+              {heading}
+            </h2>
+            <div className="flex-1 h-1 border-[2px] border-black hidden md:block" style={{ backgroundColor: colors.yellow }} />
+          </div>
 
           {/* Navigation Arrows */}
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
+            <button
               onClick={() => scroll("left")}
               disabled={!canScrollLeft}
+              className="w-10 h-10 flex items-center justify-center border-[3px] border-black shadow-[3px_3px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[5px_5px_0_0_#000] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[3px_3px_0_0_#000]"
+              style={{ backgroundColor: colors.white }}
             >
-              <ArrowLeftIcon className="w-4 h-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
+              <ArrowLeftIcon className="w-4 h-4 text-black" />
+            </button>
+            <button
               onClick={() => scroll("right")}
               disabled={!canScrollRight}
+              className="w-10 h-10 flex items-center justify-center border-[3px] border-black shadow-[3px_3px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[5px_5px_0_0_#000] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[3px_3px_0_0_#000]"
+              style={{ backgroundColor: colors.yellow }}
             >
-              <ArrowRightIcon className="w-4 h-4" />
-            </Button>
+              <ArrowRightIcon className="w-4 h-4 text-black" />
+            </button>
           </div>
         </div>
 
@@ -275,23 +348,15 @@ export function RelatedProducts({
             className="flex gap-4 overflow-x-auto scrollbar-hide scroll-smooth pb-2"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            {products.map((product) => (
+            {products.map((product, index) => (
               <ProductCard
                 key={product._id}
                 product={product}
+                index={index}
                 onAddToCart={onAddToCart}
-                onClick={onProductClick}
               />
             ))}
           </div>
-
-          {/* Gradient Overlays */}
-          {canScrollLeft && (
-            <div className="hidden md:block absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-[var(--background)] to-transparent pointer-events-none" />
-          )}
-          {canScrollRight && (
-            <div className="hidden md:block absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-[var(--background)] to-transparent pointer-events-none" />
-          )}
         </div>
       </div>
     </section>

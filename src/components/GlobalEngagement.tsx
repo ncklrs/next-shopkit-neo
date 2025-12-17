@@ -46,7 +46,13 @@ export function GlobalEngagement({ engagements }: GlobalEngagementProps) {
               : undefined
           }
           dismissible={announcementBar.dismissible}
-          variant={announcementBar.variant as "default" | "gradient" | "highlight"}
+          variant={
+            announcementBar.variant === "gradient"
+              ? "yellow"
+              : announcementBar.variant === "highlight"
+              ? "violet"
+              : (announcementBar.variant as "default" | "yellow" | "coral" | "violet" | "black")
+          }
         />
       )}
 

@@ -5,6 +5,28 @@ import Image from "next/image";
 import MuxPlayer from "@mux/mux-player-react";
 import { getMuxThumbnailUrl } from "@/components/MuxVideo";
 
+/**
+ * SplitContent - Neobrutalism Style
+ * Split-screen layout with bold borders, offset shadows, and high-contrast design
+ */
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NEOBRUTALISM COLORS
+// ═══════════════════════════════════════════════════════════════════════════
+
+const colors = {
+  yellow: "#FFE566",
+  coral: "#FF6B6B",
+  violet: "#9B8CFF",
+  cyan: "#00D4FF",
+  cream: "#FFF9F0",
+  gray: "#F5F5F5",
+  black: "#000000",
+  white: "#FFFFFF",
+};
+
+const accentColors = [colors.yellow, colors.coral, colors.violet, colors.cyan];
+
 // ═══════════════════════════════════════════════════════════════════════════
 // TYPES
 // ═══════════════════════════════════════════════════════════════════════════
@@ -45,7 +67,7 @@ export interface SplitContentProps {
   // Layout options
   layout?: "50-50" | "60-40" | "40-60";
   reverse?: boolean; // image on right vs left
-  contentBackground?: "light" | "dark" | "cream";
+  contentBackground?: "light" | "dark" | "cream" | "yellow" | "coral" | "violet" | "cyan";
   verticalAlign?: "top" | "center" | "bottom";
   minHeight?: "auto" | "medium" | "tall" | "full"; // auto, 60vh, 80vh, 100vh
 
@@ -127,16 +149,20 @@ export function SplitContent({
   };
 
   // Background color mapping
-  const backgroundMap = {
-    light: "var(--background)",
-    dark: "var(--background-dark)",
-    cream: "var(--background-cream)",
+  const backgroundMap: Record<string, string> = {
+    light: colors.white,
+    dark: colors.black,
+    cream: colors.cream,
+    yellow: colors.yellow,
+    coral: colors.coral,
+    violet: colors.violet,
+    cyan: colors.cyan,
   };
 
   // Text color based on background
   const isDarkBackground = contentBackground === "dark";
-  const textColor = isDarkBackground ? "var(--background-paper)" : "var(--foreground)";
-  const mutedColor = isDarkBackground ? "rgba(253, 252, 251, 0.7)" : "var(--foreground-muted)";
+  const textColor = isDarkBackground ? colors.white : colors.black;
+  const mutedColor = isDarkBackground ? "rgba(255, 255, 255, 0.7)" : "rgba(0, 0, 0, 0.6)";
 
   // Vertical alignment mapping
   const alignmentMap = {
@@ -164,9 +190,7 @@ export function SplitContent({
   return (
     <section
       ref={sectionRef}
-      className={`split-section ${reverse ? "split-section-reverse" : ""} ${
-        layoutMap[layout]
-      } ${minHeightMap[minHeight]} ${className}`}
+      className={`grid grid-cols-1 ${layoutMap[layout]} ${minHeightMap[minHeight]} ${className}`}
       style={{
         opacity: isVisible ? 1 : 0,
         transform: isVisible ? "translateY(0)" : "translateY(20px)",
@@ -175,7 +199,12 @@ export function SplitContent({
       }}
     >
       {/* Media Side */}
-      <div className="split-media">
+      <div
+        className={`relative min-h-[300px] lg:min-h-0 ${reverse ? "lg:order-2" : "lg:order-1"}`}
+      >
+        {/* Border frame effect */}
+        <div className="absolute inset-4 border-[4px] border-black shadow-[8px_8px_0_0_#000] z-10 pointer-events-none" />
+
         {media.type === "image" ? (
           <Image
             src={media.src}
@@ -223,13 +252,13 @@ export function SplitContent({
 
       {/* Content Side */}
       <div
-        className={`split-content ${isDarkBackground ? "split-content-dark" : ""} ${alignmentMap[verticalAlign]}`}
+        className={`flex flex-col justify-center ${alignmentMap[verticalAlign]} ${spacingMap[spacing]} ${reverse ? "lg:order-1" : "lg:order-2"}`}
         style={{
-          background: backgroundMap[contentBackground],
+          backgroundColor: backgroundMap[contentBackground] || colors.white,
         }}
       >
         <div
-          className={`max-w-xl ${spacingMap[spacing]}`}
+          className="max-w-xl"
           style={{
             opacity: isVisible ? 1 : 0,
             transform: isVisible ? "translateY(0)" : "translateY(30px)",
@@ -239,19 +268,27 @@ export function SplitContent({
         >
           {/* Eyebrow */}
           {eyebrow && (
-            <div className="eyebrow mb-6" style={{ color: mutedColor }}>
-              {eyebrow}
+            <div
+              className="inline-block px-4 py-2 mb-6 border-[3px] border-black shadow-[4px_4px_0_0_#000]"
+              style={{ backgroundColor: colors.cyan }}
+            >
+              <span className="text-xs md:text-sm font-black uppercase tracking-wider text-black">
+                {eyebrow}
+              </span>
             </div>
           )}
 
           {/* Title */}
-          <h2 className="heading-xl mb-6" style={{ color: textColor }}>
+          <h2
+            className="text-3xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight mb-6"
+            style={{ color: textColor }}
+          >
             {title}
           </h2>
 
           {/* Description */}
           {description && (
-            <p className="body-lg mb-8" style={{ color: mutedColor }}>
+            <p className="text-lg mb-8" style={{ color: mutedColor }}>
               {description}
             </p>
           )}
@@ -259,31 +296,39 @@ export function SplitContent({
           {/* Features List */}
           {features && features.length > 0 && (
             <ul className="space-y-4 mb-10">
-              {features.map((feature, index) => (
-                <li
-                  key={index}
-                  className="flex items-start gap-3"
-                  style={{
-                    opacity: isVisible ? 1 : 0,
-                    transform: isVisible ? "translateX(0)" : "translateX(-20px)",
-                    transition: `opacity 600ms cubic-bezier(0.16, 1, 0.3, 1) ${300 + index * 100}ms, transform 600ms cubic-bezier(0.16, 1, 0.3, 1) ${300 + index * 100}ms`,
-                  }}
-                >
-                  <svg
-                    className="w-5 h-5 flex-shrink-0 mt-0.5"
-                    style={{ color: isDarkBackground ? "var(--gold-light)" : "var(--gold)" }}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
+              {features.map((feature, index) => {
+                const accentColor = accentColors[index % accentColors.length];
+                return (
+                  <li
+                    key={index}
+                    className="flex items-start gap-4"
+                    style={{
+                      opacity: isVisible ? 1 : 0,
+                      transform: isVisible ? "translateX(0)" : "translateX(-20px)",
+                      transition: `opacity 600ms cubic-bezier(0.16, 1, 0.3, 1) ${300 + index * 100}ms, transform 600ms cubic-bezier(0.16, 1, 0.3, 1) ${300 + index * 100}ms`,
+                    }}
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span className="body-base flex-1" style={{ color: textColor }}>
-                    {feature}
-                  </span>
-                </li>
-              ))}
+                    {/* Square check icon */}
+                    <div
+                      className="w-6 h-6 flex-shrink-0 flex items-center justify-center border-[2px] border-black"
+                      style={{ backgroundColor: accentColor }}
+                    >
+                      <svg
+                        className="w-4 h-4 text-black"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={3}
+                      >
+                        <path strokeLinecap="square" strokeLinejoin="miter" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </div>
+                    <span className="font-medium flex-1" style={{ color: textColor }}>
+                      {feature}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           )}
 
@@ -293,7 +338,8 @@ export function SplitContent({
               {cta && (
                 <a
                   href={cta.link}
-                  className={`btn btn-${cta.variant || (isDarkBackground ? "secondary" : "primary")}`}
+                  className="inline-flex items-center gap-3 px-8 py-4 font-black uppercase tracking-wider text-black border-[3px] border-black shadow-[6px_6px_0_0_#000] hover:translate-x-[-3px] hover:translate-y-[-3px] hover:shadow-[9px_9px_0_0_#000] transition-all"
+                  style={{ backgroundColor: colors.yellow }}
                 >
                   {cta.text}
                 </a>
@@ -301,15 +347,11 @@ export function SplitContent({
               {secondaryCta && (
                 <a
                   href={secondaryCta.link}
-                  className={`btn btn-${secondaryCta.variant || (isDarkBackground ? "outline" : "secondary")}`}
-                  style={
-                    isDarkBackground && !secondaryCta.variant
-                      ? {
-                          color: "var(--background-paper)",
-                          borderColor: "var(--background-paper)",
-                        }
-                      : undefined
-                  }
+                  className="inline-flex items-center gap-3 px-8 py-4 font-black uppercase tracking-wider border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all"
+                  style={{
+                    backgroundColor: isDarkBackground ? "transparent" : colors.white,
+                    color: textColor,
+                  }}
                 >
                   {secondaryCta.text}
                 </a>

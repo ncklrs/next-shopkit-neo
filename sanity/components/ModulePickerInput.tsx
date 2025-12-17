@@ -111,7 +111,7 @@ const SelectModuleModal = ({
     heroEditorial: 'luxury', videoStory: 'luxury', collectionHero: 'luxury',
     lifestyleGallery: 'luxury', splitContent: 'luxury', materialShowcase: 'luxury',
     // Hero
-    heroDefault: 'hero', heroCentered: 'hero', heroSplit: 'hero', heroVideo: 'hero', heroMinimal: 'hero',
+    heroDefault: 'hero', heroCentered: 'hero', heroSplit: 'hero', heroVideo: 'hero', heroMinimal: 'hero', heroTabbedSlider: 'hero',
     // Features
     featuresGrid: 'features', featuresAlternating: 'features', featuresIconCards: 'features',
     // Pricing

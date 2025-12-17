@@ -6,10 +6,24 @@ import { ArrowRightIcon } from "@/components/icons";
 import { getMuxThumbnailUrl } from "@/components/MuxVideo";
 
 /**
- * VideoStory - Full-width atmospheric video section
- * Inspired by RH/Arhaus editorial storytelling
- * Uses Mux for video hosting and playback
+ * VideoStory - Full-width video section with neobrutalism styling
+ * Features bold typography, square play button, and high-contrast design
  */
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NEOBRUTALISM COLORS
+// ═══════════════════════════════════════════════════════════════════════════
+
+const colors = {
+  yellow: "#FFE566",
+  coral: "#FF6B6B",
+  violet: "#9B8CFF",
+  cyan: "#00D4FF",
+  cream: "#FFF9F0",
+  gray: "#F5F5F5",
+  black: "#000000",
+  white: "#FFFFFF",
+};
 
 // ═══════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -122,31 +136,29 @@ export function VideoStory({
   const getAspectRatioClass = () => {
     switch (aspectRatio) {
       case "cinematic":
-        return "video-aspect-cinematic";
+        return "aspect-[2.39/1]";
       case "wide":
-        return "video-aspect-wide";
+        return "aspect-[16/9]";
       case "standard":
-        return "video-aspect-standard";
+        return "aspect-[4/3]";
       case "full":
         return "min-h-screen";
       default:
-        return "video-aspect-cinematic";
+        return "aspect-[2.39/1]";
     }
   };
 
-  // Overlay classes
-  const getOverlayClass = () => {
+  // Overlay style
+  const getOverlayStyle = () => {
     switch (overlay) {
       case "dark-bottom":
-        return "overlay-dark-bottom";
+        return "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 40%, transparent 70%)";
       case "warm-bottom":
-        return "overlay-warm-bottom";
+        return "linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 40%, transparent 70%)";
       case "dark-full":
-        return "bg-black/50";
-      case "none":
-        return "";
+        return "rgba(0,0,0,0.5)";
       default:
-        return "overlay-dark-bottom";
+        return "none";
     }
   };
 
@@ -154,9 +166,9 @@ export function VideoStory({
   const getTextPositionClass = () => {
     switch (textPosition) {
       case "bottom-left":
-        return "justify-end items-start text-left";
+        return "justify-end items-start text-left pb-12 md:pb-16";
       case "bottom-center":
-        return "justify-end items-center text-center";
+        return "justify-end items-center text-center pb-12 md:pb-16";
       case "center":
         return "justify-center items-center text-center";
       default:
@@ -164,8 +176,11 @@ export function VideoStory({
     }
   };
 
-  // Text color theme
-  const textThemeClass = textColor === "light" ? "theme-on-dark" : "";
+  // Text colors
+  const isLight = textColor === "light";
+  const titleColor = isLight ? colors.white : colors.black;
+  const subtitleColor = isLight ? "rgba(255,255,255,0.8)" : "rgba(0,0,0,0.6)";
+  const bodyColor = isLight ? "rgba(255,255,255,0.9)" : "rgba(0,0,0,0.7)";
 
   // Show content (title, subtitle, description, or CTA)
   const hasContent = Boolean(title || subtitle || description || cta);
@@ -176,21 +191,12 @@ export function VideoStory({
 
   return (
     <section
-      className={`video-section ${getAspectRatioClass()} ${className}`}
+      className={`relative w-full ${getAspectRatioClass()} overflow-hidden ${className}`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Subtle grain texture overlay - LUX signature */}
-      <div
-        className="absolute inset-0 opacity-[0.015] pointer-events-none z-[5]"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E\")",
-        }}
-      />
-
       {/* Video Background - Mux Player */}
-      <div className="video-section-media">
+      <div className="absolute inset-0">
         <MuxPlayer
           ref={playerRef}
           playbackId={playbackId}
@@ -220,32 +226,39 @@ export function VideoStory({
       {/* Overlay */}
       {overlay !== "none" && (
         <div
-          className={`absolute inset-0 z-[1] pointer-events-none ${getOverlayClass()}`}
+          className="absolute inset-0 z-[1] pointer-events-none"
+          style={{ background: getOverlayStyle() }}
           aria-hidden="true"
         />
       )}
 
       {/* Content */}
       {hasContent && (
-        <div className={`video-section-content ${getTextPositionClass()} ${textThemeClass}`}>
+        <div className={`relative z-10 h-full flex flex-col px-6 md:px-8 ${getTextPositionClass()}`}>
           <div
-            className={`max-w-4xl ${textPosition === "center" ? "mx-auto" : ""} px-8 animate-fade-in-up`}
+            className={`max-w-4xl ${textPosition === "center" ? "mx-auto" : ""}`}
           >
             {subtitle && (
-              <p
-                className={`subtitle-editorial mb-6 animate-fade-in-up animate-delay-100 ${
-                  textColor === "light" ? "subtitle-editorial-light" : ""
-                }`}
+              <div
+                className="inline-block px-4 py-2 mb-6 border-[3px] border-black shadow-[4px_4px_0_0_#000]"
+                style={{ backgroundColor: colors.violet }}
               >
-                {subtitle}
-              </p>
+                <span
+                  className="text-xs md:text-sm font-black uppercase tracking-wider"
+                  style={{ color: colors.black }}
+                >
+                  {subtitle}
+                </span>
+              </div>
             )}
 
             {title && (
               <h2
-                className={`title-editorial mb-8 animate-fade-in-up animate-delay-200 ${
-                  textColor === "light" ? "title-editorial-light" : ""
-                }`}
+                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tight mb-6"
+                style={{
+                  color: titleColor,
+                  textShadow: isLight ? "4px 4px 0 rgba(0,0,0,0.3)" : "none",
+                }}
               >
                 {title}
               </h2>
@@ -253,16 +266,19 @@ export function VideoStory({
 
             {description && (
               <p
-                className={`body-lg max-w-2xl mb-10 animate-fade-in-up animate-delay-300 ${
-                  textPosition === "center" ? "mx-auto" : ""
-                } ${textColor === "light" ? "text-white/90" : "text-[var(--foreground-secondary)]"}`}
+                className="text-lg md:text-xl max-w-2xl mb-8"
+                style={{
+                  color: bodyColor,
+                  marginLeft: textPosition === "center" ? "auto" : undefined,
+                  marginRight: textPosition === "center" ? "auto" : undefined,
+                }}
               >
                 {description}
               </p>
             )}
 
             {cta && (
-              <div className="animate-fade-in-up animate-delay-400">
+              <div className={textPosition === "center" ? "flex justify-center" : ""}>
                 <a
                   href={cta.href}
                   onClick={(e) => {
@@ -271,12 +287,11 @@ export function VideoStory({
                       cta.onClick();
                     }
                   }}
-                  className={`btn btn-lg inline-flex items-center gap-2 ${
-                    textColor === "light" ? "btn-white" : "btn-primary"
-                  }`}
+                  className="inline-flex items-center gap-3 px-8 py-4 font-black uppercase tracking-wider text-black border-[3px] border-black shadow-[6px_6px_0_0_#000] hover:translate-x-[-3px] hover:translate-y-[-3px] hover:shadow-[9px_9px_0_0_#000] transition-all"
+                  style={{ backgroundColor: colors.yellow }}
                 >
                   {cta.label}
-                  <ArrowRightIcon className="w-4 h-4" />
+                  <ArrowRightIcon className="w-5 h-5" />
                 </a>
               </div>
             )}
@@ -293,14 +308,17 @@ export function VideoStory({
         />
       )}
 
-      {/* Play on hover indicator */}
+      {/* Play on hover indicator - square neobrutalism style */}
       {playOnHover && !isPlaying && (
         <div
           className="absolute inset-0 z-[3] flex items-center justify-center pointer-events-none"
           aria-hidden="true"
         >
-          <div className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm border border-white/40 flex items-center justify-center transition-transform hover:scale-110">
-            <svg className="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+          <div
+            className="w-20 h-20 flex items-center justify-center border-[4px] border-black shadow-[6px_6px_0_0_#000]"
+            style={{ backgroundColor: colors.white }}
+          >
+            <svg className="w-8 h-8 text-black ml-1" fill="currentColor" viewBox="0 0 24 24">
               <path d="M8 5v14l11-7z" />
             </svg>
           </div>

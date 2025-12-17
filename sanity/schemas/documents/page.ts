@@ -40,6 +40,7 @@ export const page = defineType({
         { type: "heroSplit" },
         { type: "heroVideo" },
         { type: "heroMinimal" },
+        { type: "heroTabbedSlider" },
         // Features
         { type: "featuresGrid" },
         { type: "featuresAlternating" },

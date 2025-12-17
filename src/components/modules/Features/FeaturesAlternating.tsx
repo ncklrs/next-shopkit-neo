@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Badge from "../../ui/Badge";
 import { urlFor } from "@/lib/sanity";
 import {
   getSpacingClass,
@@ -35,6 +34,18 @@ interface FeaturesAlternatingProps {
   backgroundColor?: string;
 }
 
+// Internal NeoBadge component
+function NeoBadge({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center px-4 py-2 text-xs font-bold uppercase tracking-wider bg-[#FFE566] text-black border-[2px] border-black shadow-[2px_2px_0_0_#000]">
+      {children}
+    </span>
+  );
+}
+
+// Neobrutalism accent colors for checkmarks
+const checkColors = ["#FFE566", "#FF6B6B", "#9B8CFF", "#00D4FF"];
+
 export default function FeaturesAlternating({
   badge,
   heading,
@@ -52,25 +63,29 @@ export default function FeaturesAlternating({
   const features = items || [];
 
   return (
-    <section className={`section ${getSpacingClass(spacing)} ${getBackgroundClass(backgroundColor)}`}>
-      <div className="container">
+    <section className={`${getSpacingClass(spacing)} ${getBackgroundClass(backgroundColor)}`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="section-header">
+        <div className="text-center mb-16">
           {badge && (
-            <Badge variant="gradient" className="mb-4">
-              {badge}
-            </Badge>
+            <div className="mb-6">
+              <NeoBadge>{badge}</NeoBadge>
+            </div>
           )}
-          <h2 className="heading-lg mb-4">
+          <h2 className="text-4xl md:text-5xl font-black tracking-tight text-black mb-4">
             {beforeGradient}
-            {gradientPart && <span className="text-[var(--gold)]">{gradientPart}</span>}
+            {gradientPart && (
+              <span className="bg-[#FFE566] px-2 border-b-[4px] border-black">{gradientPart}</span>
+            )}
             {afterGradient}
           </h2>
-          {subheading && <p className="body-lg">{subheading}</p>}
+          {subheading && (
+            <p className="text-lg text-gray-700 max-w-2xl mx-auto">{subheading}</p>
+          )}
         </div>
 
         {/* Alternating Features */}
-        <div className="space-y-24">
+        <div className="space-y-20">
           {features.map((feature, index) => (
             <FeatureRow key={index} feature={feature} index={index} />
           ))}
@@ -121,38 +136,44 @@ function FeatureRow({
   return (
     <div
       ref={rowRef}
-      className={`grid grid-cols-1 lg:grid-cols-2 gap-12 items-center transition-all duration-700 ${
+      className={`grid grid-cols-1 lg:grid-cols-2 gap-12 items-center transition-all duration-500 ${
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
       }`}
     >
       {/* Content Side */}
       <div className={`${isReversed ? "lg:order-2" : ""}`}>
-        <h3 className="heading-md mb-4 text-[var(--foreground)]">{feature.heading}</h3>
-        <p className="body-lg mb-6">{feature.description}</p>
+        <h3 className="text-2xl md:text-3xl font-bold text-black mb-4">{feature.heading}</h3>
+        <p className="text-lg text-gray-700 mb-6">{feature.description}</p>
 
         {/* Bullet List - supports both 'bullets' and 'features' field names from Sanity */}
         {((feature.bullets && feature.bullets.length > 0) || (feature.features && feature.features.length > 0)) && (
           <ul className="space-y-3">
-            {(feature.bullets || feature.features || []).map((bullet, bulletIndex) => (
-              <li key={bulletIndex} className="flex items-start gap-3">
-                <div className="flex-shrink-0 w-5 h-5 mt-0.5 rounded-full bg-[var(--gold-light)] flex items-center justify-center">
-                  {renderIcon("check", {
-                    className: "w-3 h-3 text-[var(--gold-dark)]",
-                    "aria-hidden": "true",
-                  })}
-                </div>
-                <span className="text-[var(--foreground-muted)] leading-relaxed">
-                  {bullet}
-                </span>
-              </li>
-            ))}
+            {(feature.bullets || feature.features || []).map((bullet, bulletIndex) => {
+              const checkColor = checkColors[bulletIndex % checkColors.length];
+              return (
+                <li key={bulletIndex} className="flex items-start gap-3">
+                  <div
+                    className="flex-shrink-0 w-6 h-6 mt-0.5 flex items-center justify-center border-[2px] border-black"
+                    style={{ backgroundColor: checkColor }}
+                  >
+                    {renderIcon("check", {
+                      className: "w-4 h-4 text-black",
+                      "aria-hidden": "true",
+                    })}
+                  </div>
+                  <span className="text-gray-700 leading-relaxed">
+                    {bullet}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
 
       {/* Image Side */}
       <div className={`relative ${isReversed ? "lg:order-1" : ""}`}>
-        <div className="relative overflow-hidden border border-[var(--border-hairline)] shadow-elevated">
+        <div className="relative border-[4px] border-black shadow-[8px_8px_0_0_#000] bg-white overflow-hidden">
           {feature.image && (
             <img
               src={getImageUrl(feature.image)}
@@ -162,6 +183,11 @@ function FeatureRow({
             />
           )}
         </div>
+        {/* Decorative element */}
+        <div
+          className="absolute -bottom-3 -right-3 w-16 h-16 border-[3px] border-black -z-10"
+          style={{ backgroundColor: checkColors[index % checkColors.length] }}
+        />
       </div>
     </div>
   );

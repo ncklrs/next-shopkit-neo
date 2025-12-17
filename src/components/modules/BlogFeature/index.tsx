@@ -8,14 +8,14 @@ import Link from "next/link";
 // ============================================================================
 
 function getBackgroundStyle(backgroundColor?: string): CSSProperties | undefined {
-  if (!backgroundColor) return undefined;
+  if (!backgroundColor) return { backgroundColor: "#F5F5F5" };
   const colorMap: Record<string, string> = {
-    white: "var(--background)",
-    default: "var(--background)",
-    gray: "var(--background-secondary)",
-    secondary: "var(--background-secondary)",
-    primary: "var(--background-tertiary)",
-    tertiary: "var(--background-tertiary)",
+    white: "#FFFFFF",
+    default: "#F5F5F5",
+    gray: "#F5F5F5",
+    secondary: "#F5F5F5",
+    primary: "#FFE566",
+    tertiary: "#9B8CFF",
     transparent: "transparent",
   };
   const mappedColor = colorMap[backgroundColor.toLowerCase()];
@@ -125,22 +125,26 @@ const formatDate = (dateString: string): string => {
 };
 
 // ============================================================================
-// Section Header Component
+// Section Header Component - Neobrutalist
 // ============================================================================
 
 const SectionHeader = ({ heading, description }: { heading?: string; description?: string }) => {
   if (!heading && !description) return null;
 
   return (
-    <div className="section-header mb-12">
-      {heading && <h2 className="heading-lg mb-4">{heading}</h2>}
-      {description && <p className="body-lg">{description}</p>}
+    <div className="mb-10">
+      {heading && (
+        <h2 className="font-black text-3xl md:text-4xl uppercase tracking-wide mb-3">{heading}</h2>
+      )}
+      {description && (
+        <p className="text-gray-600 font-medium text-lg">{description}</p>
+      )}
     </div>
   );
 };
 
 // ============================================================================
-// BlogFeaturedPost Component
+// BlogFeaturedPost Component - Neobrutalist
 // ============================================================================
 
 export const BlogFeaturedPost = ({
@@ -153,10 +157,10 @@ export const BlogFeaturedPost = ({
   // Handle null post
   if (!post) {
     return (
-      <section className={`section ${className}`} style={style}>
+      <section className={`py-12 ${className}`} style={style}>
         <div className="container">
-          <div className="glass-card p-12 text-center max-w-6xl mx-auto">
-            <p className="body-lg text-[var(--foreground-muted)]">No featured post available</p>
+          <div className="bg-white border-[3px] border-black shadow-[6px_6px_0_0_#000] p-12 text-center max-w-6xl mx-auto">
+            <p className="font-bold text-xl text-gray-600">No featured post available</p>
           </div>
         </div>
       </section>
@@ -168,37 +172,36 @@ export const BlogFeaturedPost = ({
   const postUrl = getBlogPostUrl(post.slug);
 
   return (
-    <section className={`section ${className}`} style={style}>
+    <section className={`py-12 ${className}`} style={style}>
       <div className="container">
-        <article className="glass-card overflow-hidden max-w-6xl mx-auto">
+        <article className="bg-white border-[3px] border-black shadow-[6px_6px_0_0_#000] overflow-hidden max-w-6xl mx-auto">
           <div className="grid md:grid-cols-2 gap-0">
             {/* Image */}
-            <Link href={postUrl} className="relative aspect-[4/3] md:aspect-auto overflow-hidden bg-[var(--surface)] group">
+            <Link href={postUrl} className="relative aspect-[4/3] md:aspect-auto overflow-hidden bg-[#F5F5F5] group border-b-[3px] md:border-b-0 md:border-r-[3px] border-black">
               {imageUrl ? (
                 <img
                   src={imageUrl}
                   alt={post.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[var(--accent-cyan)] to-[var(--accent-violet)] opacity-20">
-                  <svg width="80" height="80" fill="currentColor" opacity="0.3">
-                    <path d="M8 8h64v64H8z" />
-                    <path d="M20 50l15-15 10 10 20-20" stroke="currentColor" strokeWidth="3" fill="none" />
-                  </svg>
+                <div className="w-full h-full flex items-center justify-center bg-[#9B8CFF]">
+                  <span className="text-white font-black text-6xl">BLOG</span>
                 </div>
               )}
               {post.category && (
-                <div className="absolute top-6 left-6">
-                  <span className="badge badge-gradient">{post.category}</span>
+                <div className="absolute top-4 left-4">
+                  <span className="bg-[#FFE566] text-black font-bold text-xs uppercase tracking-wider px-3 py-1.5 border-2 border-black shadow-[2px_2px_0_0_#000]">
+                    {post.category}
+                  </span>
                 </div>
               )}
             </Link>
 
             {/* Content */}
-            <div className="p-8 md:p-12 flex flex-col justify-center">
+            <div className="p-8 md:p-10 flex flex-col justify-center">
               {post.publishedAt && (
-                <div className="flex items-center gap-4 text-sm text-[var(--foreground-muted)] mb-4">
+                <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-wider text-gray-500 mb-4">
                   <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
                   {post.readingTime && (
                     <>
@@ -210,30 +213,30 @@ export const BlogFeaturedPost = ({
               )}
 
               <Link href={postUrl} className="group">
-                <h2 className="heading-lg mb-4 group-hover:text-[var(--accent-violet)] transition-colors">
+                <h2 className="font-black text-2xl md:text-3xl mb-4 group-hover:text-[#9B8CFF] transition-colors leading-tight">
                   {post.title}
                 </h2>
               </Link>
 
               {post.excerpt && (
-                <p className="body-lg mb-6 line-clamp-3">{post.excerpt}</p>
+                <p className="text-gray-600 text-lg mb-6 line-clamp-3">{post.excerpt}</p>
               )}
 
               {post.author && (
-                <div className="flex items-center gap-3 mb-6 pb-6 border-b border-[var(--border)]">
+                <div className="flex items-center gap-3 mb-6 pb-6 border-b-2 border-black">
                   {post.author.avatar ? (
                     <img
                       src={post.author.avatar}
                       alt={post.author.name}
-                      className="w-10 h-10 rounded-full object-cover"
+                      className="w-10 h-10 border-2 border-black object-cover"
                     />
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--accent-cyan)] to-[var(--accent-violet)] flex items-center justify-center text-white font-semibold">
+                    <div className="w-10 h-10 bg-[#FF6B6B] border-2 border-black flex items-center justify-center text-white font-bold">
                       {post.author.name.charAt(0)}
                     </div>
                   )}
                   <div>
-                    <p className="text-sm font-medium text-[var(--foreground)]">
+                    <p className="text-sm font-bold text-black">
                       {post.author.name}
                     </p>
                   </div>
@@ -242,10 +245,10 @@ export const BlogFeaturedPost = ({
 
               <Link
                 href={postUrl}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[var(--accent-violet)] text-white font-semibold hover:bg-[var(--accent-violet)]/90 transition-colors w-fit"
+                className="inline-flex items-center gap-2 bg-[#FFE566] text-black font-bold uppercase tracking-wider px-6 py-3 border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all w-fit"
               >
                 Read Full Article
-                <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <path d="M5 12l6-6-6-6" />
                 </svg>
               </Link>
@@ -258,7 +261,7 @@ export const BlogFeaturedPost = ({
 };
 
 // ============================================================================
-// BlogGrid Component
+// BlogGrid Component - Neobrutalist
 // ============================================================================
 
 export const BlogGrid = ({
@@ -279,72 +282,71 @@ export const BlogGrid = ({
   };
 
   return (
-    <section className={`section ${className}`} style={style}>
+    <section className={`py-12 ${className}`} style={style}>
       <div className="container">
         {showHeader && <SectionHeader heading={heading} description={description} />}
 
-        <div className={`grid ${gridColumns[columns]} gap-8`}>
+        <div className={`grid ${gridColumns[columns]} gap-6`}>
           {safePosts.map((post) => {
             const imageUrl = getImageUrl(post.featuredImage);
             const postUrl = getBlogPostUrl(post.slug);
             return (
               <article
                 key={post._id || getSlugString(post.slug)}
-                className="glass-card overflow-hidden flex flex-col h-full group"
+                className="bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] overflow-hidden flex flex-col h-full group hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all duration-200"
               >
               {/* Image */}
-              <Link href={postUrl} className="relative aspect-[16/9] overflow-hidden bg-[var(--surface)]">
+              <Link href={postUrl} className="relative aspect-video overflow-hidden bg-[#F5F5F5] border-b-[3px] border-black">
                 {imageUrl ? (
                   <img
                     src={imageUrl}
                     alt={post.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[var(--accent-cyan)] to-[var(--accent-violet)] opacity-20">
-                    <svg width="60" height="60" fill="currentColor" opacity="0.3">
-                      <path d="M8 8h44v44H8z" />
-                      <path d="M15 38l12-12 8 8 14-14" stroke="currentColor" strokeWidth="2" fill="none" />
-                    </svg>
+                  <div className="w-full h-full flex items-center justify-center bg-[#9B8CFF]">
+                    <span className="text-white font-black text-2xl">BLOG</span>
                   </div>
                 )}
                 {post.category && (
-                  <div className="absolute top-4 left-4">
-                    <span className="badge badge-gradient text-xs">{post.category}</span>
+                  <div className="absolute top-3 left-3">
+                    <span className="bg-[#FFE566] text-black font-bold text-xs uppercase tracking-wider px-2 py-1 border-2 border-black shadow-[2px_2px_0_0_#000]">
+                      {post.category}
+                    </span>
                   </div>
                 )}
               </Link>
 
               {/* Content */}
-              <div className="p-6 flex flex-col flex-grow">
+              <div className="p-5 flex flex-col flex-grow">
                 {post.publishedAt && (
-                  <div className="flex items-center gap-3 text-xs text-[var(--foreground-muted)] mb-3">
+                  <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">
                     <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
                     {post.readingTime && (
                       <>
                         <span>•</span>
-                        <span>{post.readingTime} min read</span>
+                        <span>{post.readingTime} min</span>
                       </>
                     )}
                   </div>
                 )}
 
                 <Link href={postUrl}>
-                  <h3 className="heading-md mb-3 line-clamp-2 group-hover:text-[var(--accent-violet)] transition-colors">
+                  <h3 className="font-bold text-lg mb-3 line-clamp-2 group-hover:text-[#9B8CFF] transition-colors leading-tight">
                     {post.title}
                   </h3>
                 </Link>
 
                 {post.excerpt && (
-                  <p className="body-sm mb-4 line-clamp-3 flex-grow">{post.excerpt}</p>
+                  <p className="text-gray-600 text-sm mb-4 line-clamp-3 flex-grow">{post.excerpt}</p>
                 )}
 
                 <Link
                   href={postUrl}
-                  className="text-[var(--accent-violet)] hover:text-[var(--accent-cyan)] font-semibold text-sm flex items-center gap-2 transition-colors"
+                  className="inline-flex items-center gap-2 bg-[#FFE566] text-black font-bold text-xs uppercase tracking-wider px-4 py-2 border-2 border-black shadow-[2px_2px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#000] transition-all w-fit"
                 >
                   <span>Read More</span>
-                  <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" className="transition-transform group-hover:translate-x-1">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" className="transition-transform group-hover:translate-x-1">
                     <path d="M5 12l6-6-6-6" />
                   </svg>
                 </Link>
@@ -359,7 +361,7 @@ export const BlogGrid = ({
 };
 
 // ============================================================================
-// BlogList Component
+// BlogList Component - Neobrutalist
 // ============================================================================
 
 export const BlogList = ({
@@ -374,7 +376,7 @@ export const BlogList = ({
   const safePosts = posts ?? [];
 
   return (
-    <section className={`section ${className}`} style={style}>
+    <section className={`py-12 ${className}`} style={style}>
       <div className="container max-w-5xl">
         {showHeader && <SectionHeader heading={heading} description={description} />}
 
@@ -385,36 +387,35 @@ export const BlogList = ({
             return (
             <article
               key={post._id || getSlugString(post.slug)}
-              className="glass-card overflow-hidden group"
+              className="bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] overflow-hidden group hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all duration-200"
             >
-              <div className="grid md:grid-cols-[300px_1fr] gap-6">
+              <div className="grid md:grid-cols-[280px_1fr] gap-0">
                 {/* Image */}
-                <Link href={postUrl} className="relative aspect-[16/9] md:aspect-[4/3] overflow-hidden bg-[var(--surface)]">
+                <Link href={postUrl} className="relative aspect-video md:aspect-[4/3] overflow-hidden bg-[#F5F5F5] border-b-[3px] md:border-b-0 md:border-r-[3px] border-black">
                   {imageUrl ? (
                     <img
                       src={imageUrl}
                       alt={post.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[var(--accent-cyan)] to-[var(--accent-violet)] opacity-20">
-                      <svg width="50" height="50" fill="currentColor" opacity="0.3">
-                        <path d="M5 5h40v40H5z" />
-                        <path d="M12 32l10-10 7 7 11-11" stroke="currentColor" strokeWidth="2" fill="none" />
-                      </svg>
+                    <div className="w-full h-full flex items-center justify-center bg-[#9B8CFF]">
+                      <span className="text-white font-black text-xl">BLOG</span>
                     </div>
                   )}
                   {post.category && (
                     <div className="absolute top-3 left-3">
-                      <span className="badge badge-gradient text-xs">{post.category}</span>
+                      <span className="bg-[#FFE566] text-black font-bold text-xs uppercase tracking-wider px-2 py-1 border-2 border-black shadow-[2px_2px_0_0_#000]">
+                        {post.category}
+                      </span>
                     </div>
                   )}
                 </Link>
 
                 {/* Content */}
-                <div className="flex flex-col justify-center py-2 pr-4">
+                <div className="flex flex-col justify-center p-5">
                   {post.publishedAt && (
-                    <div className="flex items-center gap-3 text-xs text-[var(--foreground-muted)] mb-3">
+                    <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
                       <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
                       {post.readingTime && (
                         <>
@@ -426,22 +427,22 @@ export const BlogList = ({
                   )}
 
                   <Link href={postUrl}>
-                    <h3 className="heading-md mb-3 group-hover:text-[var(--accent-violet)] transition-colors">
+                    <h3 className="font-bold text-xl mb-2 group-hover:text-[#9B8CFF] transition-colors leading-tight">
                       {post.title}
                     </h3>
                   </Link>
 
                   {post.excerpt && (
-                    <p className="body-sm mb-4 line-clamp-2">{post.excerpt}</p>
+                    <p className="text-gray-600 text-sm mb-4 line-clamp-2">{post.excerpt}</p>
                   )}
 
                   <div className="flex items-center justify-between">
                     <Link
                       href={postUrl}
-                      className="text-[var(--accent-violet)] hover:text-[var(--accent-cyan)] font-semibold text-sm flex items-center gap-2 transition-colors"
+                      className="inline-flex items-center gap-2 bg-[#FFE566] text-black font-bold text-xs uppercase tracking-wider px-4 py-2 border-2 border-black shadow-[2px_2px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#000] transition-all"
                     >
                       <span>Read More</span>
-                      <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" className="transition-transform group-hover:translate-x-1">
+                      <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" className="transition-transform group-hover:translate-x-1">
                         <path d="M5 12l6-6-6-6" />
                       </svg>
                     </Link>
@@ -452,14 +453,14 @@ export const BlogList = ({
                           <img
                             src={post.author.avatar}
                             alt={post.author.name}
-                            className="w-8 h-8 rounded-full object-cover"
+                            className="w-8 h-8 border-2 border-black object-cover"
                           />
                         ) : (
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--accent-cyan)] to-[var(--accent-violet)] flex items-center justify-center text-white text-xs font-semibold">
+                          <div className="w-8 h-8 bg-[#FF6B6B] border-2 border-black flex items-center justify-center text-white text-xs font-bold">
                             {post.author.name.charAt(0)}
                           </div>
                         )}
-                        <span className="text-sm text-[var(--foreground-muted)]">
+                        <span className="text-sm font-bold text-gray-600">
                           {post.author.name}
                         </span>
                       </div>
@@ -477,7 +478,7 @@ export const BlogList = ({
 };
 
 // ============================================================================
-// BlogCarousel Component
+// BlogCarousel Component - Neobrutalist
 // ============================================================================
 
 export const BlogCarousel = ({
@@ -498,7 +499,7 @@ export const BlogCarousel = ({
   const scrollNext = () => {
     if (scrollRef.current) {
       const cardWidth = scrollRef.current.children[0]?.clientWidth || 0;
-      const gap = 32; // gap-8 = 32px
+      const gap = 24;
       scrollRef.current.scrollBy({ left: cardWidth + gap, behavior: "smooth" });
     }
   };
@@ -506,7 +507,7 @@ export const BlogCarousel = ({
   const scrollPrev = () => {
     if (scrollRef.current) {
       const cardWidth = scrollRef.current.children[0]?.clientWidth || 0;
-      const gap = 32;
+      const gap = 24;
       scrollRef.current.scrollBy({ left: -(cardWidth + gap), behavior: "smooth" });
     }
   };
@@ -541,7 +542,7 @@ export const BlogCarousel = ({
     : true;
 
   return (
-    <section className={`section ${className}`} style={style}>
+    <section className={`py-12 ${className}`} style={style}>
       <div className="container">
         <div className="flex items-end justify-between mb-8">
           {showHeader && <SectionHeader heading={heading} description={description} />}
@@ -550,7 +551,7 @@ export const BlogCarousel = ({
             {autoPlay && (
               <button
                 onClick={() => setIsPlaying(!isPlaying)}
-                className="w-10 h-10 flex items-center justify-center rounded-full border border-[var(--border)] hover:border-[var(--border-hover)] transition-colors"
+                className="w-10 h-10 flex items-center justify-center bg-white border-[3px] border-black shadow-[3px_3px_0_0_#000] hover:bg-[#FFE566] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0_0_#000] transition-all"
                 aria-label={isPlaying ? "Pause" : "Play"}
               >
                 {isPlaying ? (
@@ -568,10 +569,10 @@ export const BlogCarousel = ({
             <button
               onClick={scrollPrev}
               disabled={!canScrollLeft}
-              className="w-10 h-10 flex items-center justify-center rounded-full border border-[var(--border)] hover:border-[var(--border-hover)] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              className="w-10 h-10 flex items-center justify-center bg-white border-[3px] border-black shadow-[3px_3px_0_0_#000] hover:bg-[#FFE566] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0_0_#000] transition-all disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[3px_3px_0_0_#000]"
               aria-label="Previous"
             >
-              <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M15 18l-6-6 6-6" />
               </svg>
             </button>
@@ -579,10 +580,10 @@ export const BlogCarousel = ({
             <button
               onClick={scrollNext}
               disabled={!canScrollRight}
-              className="w-10 h-10 flex items-center justify-center rounded-full border border-[var(--border)] hover:border-[var(--border-hover)] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              className="w-10 h-10 flex items-center justify-center bg-white border-[3px] border-black shadow-[3px_3px_0_0_#000] hover:bg-[#FFE566] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0_0_#000] transition-all disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[3px_3px_0_0_#000]"
               aria-label="Next"
             >
-              <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M9 18l6-6-6-6" />
               </svg>
             </button>
@@ -592,7 +593,7 @@ export const BlogCarousel = ({
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className="flex gap-8 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-4"
+          className="flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-4"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {safePosts.map((post) => {
@@ -601,35 +602,34 @@ export const BlogCarousel = ({
             return (
             <article
               key={post._id || getSlugString(post.slug)}
-              className="glass-card overflow-hidden flex-shrink-0 w-[350px] snap-start group"
+              className="bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] overflow-hidden flex-shrink-0 w-[340px] snap-start group hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all duration-200"
             >
               {/* Image */}
-              <Link href={postUrl} className="relative aspect-[16/9] overflow-hidden bg-[var(--surface)] block">
+              <Link href={postUrl} className="relative aspect-video overflow-hidden bg-[#F5F5F5] block border-b-[3px] border-black">
                 {imageUrl ? (
                   <img
                     src={imageUrl}
                     alt={post.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[var(--accent-cyan)] to-[var(--accent-violet)] opacity-20">
-                    <svg width="60" height="60" fill="currentColor" opacity="0.3">
-                      <path d="M8 8h44v44H8z" />
-                      <path d="M15 38l12-12 8 8 14-14" stroke="currentColor" strokeWidth="2" fill="none" />
-                    </svg>
+                  <div className="w-full h-full flex items-center justify-center bg-[#9B8CFF]">
+                    <span className="text-white font-black text-2xl">BLOG</span>
                   </div>
                 )}
                 {post.category && (
-                  <div className="absolute top-4 left-4">
-                    <span className="badge badge-gradient text-xs">{post.category}</span>
+                  <div className="absolute top-3 left-3">
+                    <span className="bg-[#FFE566] text-black font-bold text-xs uppercase tracking-wider px-2 py-1 border-2 border-black shadow-[2px_2px_0_0_#000]">
+                      {post.category}
+                    </span>
                   </div>
                 )}
               </Link>
 
               {/* Content */}
-              <div className="p-6">
+              <div className="p-5">
                 {post.publishedAt && (
-                  <div className="flex items-center gap-3 text-xs text-[var(--foreground-muted)] mb-3">
+                  <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">
                     <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
                     {post.readingTime && (
                       <>
@@ -641,21 +641,21 @@ export const BlogCarousel = ({
                 )}
 
                 <Link href={postUrl}>
-                  <h3 className="heading-md mb-3 line-clamp-2 group-hover:text-[var(--accent-violet)] transition-colors">
+                  <h3 className="font-bold text-lg mb-3 line-clamp-2 group-hover:text-[#9B8CFF] transition-colors leading-tight">
                     {post.title}
                   </h3>
                 </Link>
 
                 {post.excerpt && (
-                  <p className="body-sm mb-4 line-clamp-3">{post.excerpt}</p>
+                  <p className="text-gray-600 text-sm mb-4 line-clamp-3">{post.excerpt}</p>
                 )}
 
                 <Link
                   href={postUrl}
-                  className="text-[var(--accent-violet)] hover:text-[var(--accent-cyan)] font-semibold text-sm flex items-center gap-2 transition-colors"
+                  className="inline-flex items-center gap-2 bg-[#FFE566] text-black font-bold text-xs uppercase tracking-wider px-4 py-2 border-2 border-black shadow-[2px_2px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#000] transition-all"
                 >
                   <span>Read More</span>
-                  <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" className="transition-transform group-hover:translate-x-1">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" className="transition-transform group-hover:translate-x-1">
                     <path d="M5 12l6-6-6-6" />
                   </svg>
                 </Link>
@@ -670,7 +670,7 @@ export const BlogCarousel = ({
 };
 
 // ============================================================================
-// BlogMinimal Component
+// BlogMinimal Component - Neobrutalist
 // ============================================================================
 
 export const BlogMinimal = ({
@@ -685,42 +685,40 @@ export const BlogMinimal = ({
   const safePosts = posts ?? [];
 
   return (
-    <section className={`section ${className}`} style={style}>
+    <section className={`py-12 ${className}`} style={style}>
       <div className="container max-w-3xl">
         <div className="flex items-center justify-between mb-8">
-          <h2 className="heading-lg">{heading}</h2>
+          <h2 className="font-black text-2xl uppercase tracking-wide">{heading}</h2>
           {viewAllLink && (
             <Link
               href={viewAllLink}
-              className="text-[var(--accent-violet)] hover:text-[var(--accent-cyan)] font-semibold text-sm flex items-center gap-2 transition-colors group"
+              className="inline-flex items-center gap-2 bg-[#FFE566] text-black font-bold text-xs uppercase tracking-wider px-4 py-2 border-2 border-black shadow-[2px_2px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#000] transition-all group"
             >
               <span>{viewAllText}</span>
-              <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" className="transition-transform group-hover:translate-x-1">
+              <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" className="transition-transform group-hover:translate-x-1">
                 <path d="M5 12l6-6-6-6" />
               </svg>
             </Link>
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4">
           {safePosts.map((post, index) => {
             const imageUrl = getImageUrl(post.featuredImage);
             const postUrl = getBlogPostUrl(post.slug);
             return (
             <article
               key={post._id || getSlugString(post.slug)}
-              className={`flex items-start gap-6 pb-6 group ${
-                index !== safePosts.length - 1 ? "border-b border-[var(--border)]" : ""
-              }`}
+              className="flex items-start gap-5 p-4 bg-white border-[3px] border-black shadow-[3px_3px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0_0_#000] transition-all group"
             >
               <div className="flex-grow">
                 {post.publishedAt && (
-                  <div className="flex items-center gap-3 text-xs text-[var(--foreground-muted)] mb-2">
+                  <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
                     <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
                     {post.category && (
                       <>
                         <span>•</span>
-                        <span className="text-[var(--accent-violet)]">{post.category}</span>
+                        <span className="text-[#9B8CFF]">{post.category}</span>
                       </>
                     )}
                     {post.readingTime && (
@@ -733,11 +731,11 @@ export const BlogMinimal = ({
                 )}
 
                 <Link href={postUrl} className="block">
-                  <h3 className="text-lg font-semibold text-[var(--foreground)] mb-2 group-hover:text-[var(--accent-violet)] transition-colors">
+                  <h3 className="font-bold text-lg text-black mb-1 group-hover:text-[#9B8CFF] transition-colors leading-tight">
                     {post.title}
                   </h3>
                   {post.excerpt && (
-                    <p className="body-sm line-clamp-2">{post.excerpt}</p>
+                    <p className="text-gray-600 text-sm line-clamp-2">{post.excerpt}</p>
                   )}
                 </Link>
               </div>
@@ -745,7 +743,7 @@ export const BlogMinimal = ({
               {imageUrl && (
                 <Link
                   href={postUrl}
-                  className="flex-shrink-0 w-24 h-24 rounded-lg overflow-hidden bg-[var(--surface)] hover:opacity-80 transition-opacity"
+                  className="flex-shrink-0 w-20 h-20 border-2 border-black overflow-hidden bg-[#F5F5F5]"
                 >
                   <img
                     src={imageUrl}

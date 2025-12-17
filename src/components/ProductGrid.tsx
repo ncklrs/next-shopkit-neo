@@ -40,18 +40,16 @@ function ProductGridContent({
 }: ProductGridProps) {
   const filteredProducts = useFilteredProducts(products);
 
-  // Spacing map for grid gaps
+  // Spacing map for grid gaps - tighter to match Figma
   const spacingMap = {
-    sm: 'gap-4',
-    md: 'gap-6',
-    lg: 'gap-8',
-    xl: 'gap-10 md:gap-12',
+    sm: 'gap-3',
+    md: 'gap-4',
+    lg: 'gap-5',
+    xl: 'gap-4 md:gap-6',
   };
 
-  // Grid columns - editorial style uses fewer columns for larger images
-  const gridCols = cardStyle === 'editorial'
-    ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-    : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
+  // Grid columns - 4 columns on desktop to match Figma
+  const gridCols = 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4';
 
   return (
     <>
@@ -66,9 +64,11 @@ function ProductGridContent({
 
       {filteredProducts.length === 0 ? (
         <div className="text-center py-20">
-          <p className="text-base tracking-wide text-[var(--foreground-subtle)] font-light">
-            No products match your filters
-          </p>
+          <div className="inline-block bg-[#FFE566] border-[3px] border-black shadow-[8px_8px_0_0_#000] px-8 py-6">
+            <p className="text-lg font-extrabold uppercase tracking-wider text-black">
+              No products match your filters
+            </p>
+          </div>
         </div>
       ) : (
         <div className={`grid ${gridCols} ${spacingMap[spacing]}`}>
@@ -87,48 +87,39 @@ function ProductGridContent({
         </div>
       )}
 
-      <div className="mt-12 text-center text-sm tracking-wide text-[var(--foreground-subtle)] font-light">
-        Showing {filteredProducts.length} of {products.length} products
+      <div className="mt-12 text-center">
+        <span className="inline-block bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] px-6 py-3 text-sm font-bold uppercase tracking-wider text-black transition-all duration-150 hover:shadow-[6px_6px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px]">
+          Showing {filteredProducts.length} of {products.length} products
+        </span>
       </div>
     </>
   );
 }
 
 export default function ProductGrid(props: ProductGridProps) {
-  const { cardStyle = 'editorial', imageRatio = '2:3', spacing = 'xl' } = props;
+  const { spacing = 'xl' } = props;
 
-  // Spacing map for grid gaps
+  // Spacing map for grid gaps - tighter to match Figma
   const spacingMap = {
-    sm: 'gap-4',
-    md: 'gap-6',
-    lg: 'gap-8',
-    xl: 'gap-10 md:gap-12',
+    sm: 'gap-3',
+    md: 'gap-4',
+    lg: 'gap-5',
+    xl: 'gap-4 md:gap-6',
   };
 
-  // Grid columns - editorial style uses fewer columns
-  const gridCols = cardStyle === 'editorial'
-    ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-    : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
-
-  // Aspect ratio for skeleton
-  const aspectRatioMap = {
-    '2:3': 'aspect-[2/3]',
-    '3:4': 'aspect-[3/4]',
-    '4:5': 'aspect-[4/5]',
-    '1:1': 'aspect-square',
-    '16:9': 'aspect-video'
-  };
+  // Grid columns - 4 columns on desktop to match Figma
+  const gridCols = 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4';
 
   return (
     <Suspense fallback={
       <div className={`grid ${gridCols} ${spacingMap[spacing]}`}>
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="animate-pulse">
-            <div className={`${aspectRatioMap[imageRatio]} bg-[var(--background-cream)] mb-5`} />
-            <div className="space-y-3">
-              <div className="h-3 bg-[var(--background-cream)] rounded w-1/4" />
-              <div className="h-5 bg-[var(--background-cream)] rounded w-3/4" />
-              <div className="h-4 bg-[var(--background-cream)] rounded w-1/3" />
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="animate-pulse bg-white">
+            <div className="aspect-square bg-[#F5F5F5]" />
+            <div className="pt-3 pb-2 space-y-2">
+              <div className="h-4 bg-gray-200 w-3/4" />
+              <div className="h-3 bg-gray-200 w-1/4" />
+              <div className="h-10 bg-[#FF6B6B]/30 border-2 border-black w-full" />
             </div>
           </div>
         ))}

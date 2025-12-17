@@ -2,29 +2,60 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import Badge from "@/components/ui/Badge";
 import { ArrowRightIcon } from "@/components/icons";
+
+/**
+ * CollectionGrid - Neobrutalism Style
+ * Collection cards grid with bold borders, hard shadows, and accent colors
+ */
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NEOBRUTALISM COLORS
+// ═══════════════════════════════════════════════════════════════════════════
+
+const colors = {
+  yellow: "#FFE566",
+  coral: "#FF6B6B",
+  violet: "#9B8CFF",
+  cyan: "#00D4FF",
+  cream: "#FFF9F0",
+  gray: "#F5F5F5",
+  black: "#000000",
+  white: "#FFFFFF",
+};
+
+const accentColors = [colors.yellow, colors.coral, colors.violet, colors.cyan];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════════════════════
 
 function getBackgroundStyle(backgroundColor?: string): React.CSSProperties | undefined {
   if (!backgroundColor) return undefined;
 
   const colorMap: Record<string, string> = {
-    white: "var(--background)",
-    default: "var(--background)",
-    gray: "var(--background-secondary)",
-    secondary: "var(--background-secondary)",
-    primary: "var(--background-tertiary)",
-    tertiary: "var(--background-tertiary)",
+    white: colors.white,
+    default: colors.white,
+    gray: colors.gray,
+    secondary: colors.cream,
+    cream: colors.cream,
+    primary: colors.gray,
+    tertiary: colors.gray,
+    dark: colors.black,
     transparent: "transparent",
+    yellow: colors.yellow,
+    coral: colors.coral,
+    violet: colors.violet,
+    cyan: colors.cyan,
   };
 
   const mappedColor = colorMap[backgroundColor.toLowerCase()];
-  if (mappedColor) {
-    return { backgroundColor: mappedColor };
-  }
-
-  return { backgroundColor };
+  return mappedColor ? { backgroundColor: mappedColor } : { backgroundColor };
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TYPES
+// ═══════════════════════════════════════════════════════════════════════════
 
 interface Collection {
   _id: string;
@@ -51,18 +82,22 @@ interface CollectionGridProps {
   onCollectionClick?: (collection: Collection) => void;
 }
 
-function CollectionCard({
-  collection,
-}: {
-  collection: Collection;
-}) {
+// ═══════════════════════════════════════════════════════════════════════════
+// COLLECTION CARD COMPONENT
+// ═══════════════════════════════════════════════════════════════════════════
+
+function CollectionCard({ collection, index }: { collection: Collection; index: number }) {
+  const accentColor = accentColors[index % accentColors.length];
   const collectionUrl = `/collections/${collection.slug}`;
 
   return (
     <Link
       href={collectionUrl}
-      className="group relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-300 hover:border-[var(--border-hover)] hover:shadow-2xl hover:-translate-y-1 block"
+      className="group relative overflow-hidden bg-white border-[3px] border-black shadow-[6px_6px_0_0_#000] hover:translate-x-[-3px] hover:translate-y-[-3px] hover:shadow-[9px_9px_0_0_#000] transition-all block"
     >
+      {/* Accent bar at top */}
+      <div className="h-2 w-full" style={{ backgroundColor: accentColor }} />
+
       {/* Collection Image */}
       <div className="relative aspect-[4/3] overflow-hidden">
         {collection.image ? (
@@ -71,40 +106,60 @@ function CollectionCard({
             alt={collection.image.alt}
             width={collection.image.width || 600}
             height={collection.image.height || 450}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="w-full h-full bg-[var(--surface-elevated)] flex items-center justify-center">
-            <span className="text-[var(--foreground-muted)]">No image</span>
+          <div
+            className="w-full h-full flex items-center justify-center"
+            style={{ backgroundColor: colors.gray }}
+          >
+            <span style={{ color: "rgba(0,0,0,0.5)" }}>No image</span>
           </div>
         )}
 
-        {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
+        {/* Hover overlay */}
+        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+      </div>
 
-        {/* Content Overlay */}
-        <div className="absolute inset-0 p-6 flex flex-col justify-end">
-          <h3 className="heading-md text-white mb-2 group-hover:text-[var(--accent-cyan)] transition-colors">
-            {collection.name}
-          </h3>
+      {/* Content */}
+      <div className="p-6 border-t-[3px] border-black">
+        <h3 className="font-black text-black uppercase tracking-tight text-xl mb-2 group-hover:opacity-70 transition-opacity">
+          {collection.name}
+        </h3>
 
-          {collection.description && (
-            <p className="text-white/80 text-sm mb-3 line-clamp-2">
-              {collection.description}
-            </p>
-          )}
+        {collection.description && (
+          <p className="text-sm mb-4 line-clamp-2" style={{ color: "rgba(0,0,0,0.6)" }}>
+            {collection.description}
+          </p>
+        )}
 
-          <div className="flex items-center justify-end">
-            <div className="flex items-center gap-2 text-white group-hover:text-[var(--accent-cyan)] transition-colors">
-              <span className="text-sm font-medium">Shop Collection</span>
-              <ArrowRightIcon className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
+        <div className="flex items-center justify-between">
+          {collection.productCount !== undefined && (
+            <div
+              className="px-3 py-1 border-[2px] border-black"
+              style={{ backgroundColor: colors.gray }}
+            >
+              <span className="text-xs font-bold text-black">
+                {collection.productCount} Products
+              </span>
             </div>
+          )}
+          <div
+            className="flex items-center gap-2 px-3 py-2 border-[2px] border-black group-hover:translate-x-[-2px] group-hover:translate-y-[-2px] group-hover:shadow-[4px_4px_0_0_#000] transition-all"
+            style={{ backgroundColor: accentColor }}
+          >
+            <span className="text-xs font-black uppercase tracking-wider text-black">Shop</span>
+            <ArrowRightIcon className="w-4 h-4 text-black transform group-hover:translate-x-1 transition-transform" />
           </div>
         </div>
       </div>
     </Link>
   );
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MAIN COMPONENT
+// ═══════════════════════════════════════════════════════════════════════════
 
 export function CollectionGrid({
   badge,
@@ -114,8 +169,9 @@ export function CollectionGrid({
   columns = 3,
   spacing = "xl",
   backgroundColor,
-  onCollectionClick,
 }: CollectionGridProps) {
+  const isDarkBackground = backgroundColor === "dark";
+
   const spacingMap = {
     sm: "py-12 px-4",
     md: "py-16 px-6",
@@ -130,33 +186,54 @@ export function CollectionGrid({
   };
 
   return (
-    <section
-      className={`section ${spacingMap[spacing]}`}
-      style={getBackgroundStyle(backgroundColor)}
-    >
+    <section className={`${spacingMap[spacing]}`} style={getBackgroundStyle(backgroundColor)}>
       <div className="container mx-auto">
         {/* Section Header */}
         {(heading || subheading) && (
-          <div className="section-header text-center max-w-3xl mx-auto mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-16">
             {badge && (
-              <Badge variant="gradient" className="mb-4">
-                {badge}
-              </Badge>
+              <div
+                className="inline-block px-4 py-2 mb-6 border-[3px] border-black shadow-[4px_4px_0_0_#000]"
+                style={{ backgroundColor: colors.cyan }}
+              >
+                <span className="text-xs font-black uppercase tracking-wider text-black">
+                  {badge}
+                </span>
+              </div>
             )}
-            {heading && <h2 className="display-lg mb-4">{heading}</h2>}
+            {heading && (
+              <h2
+                className="text-4xl md:text-5xl font-black uppercase tracking-tight mb-4"
+                style={{ color: isDarkBackground ? colors.white : colors.black }}
+              >
+                {heading}
+              </h2>
+            )}
             {subheading && (
-              <p className="body-lg text-[var(--foreground-muted)]">{subheading}</p>
+              <p
+                className="text-lg"
+                style={{ color: isDarkBackground ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.6)" }}
+              >
+                {subheading}
+              </p>
             )}
+            {/* Decorative underline */}
+            <div className="mt-6 flex justify-center gap-2">
+              {accentColors.map((color, i) => (
+                <div
+                  key={i}
+                  className="w-10 h-2 border-[2px] border-black"
+                  style={{ backgroundColor: color }}
+                />
+              ))}
+            </div>
           </div>
         )}
 
         {/* Collections Grid */}
         <div className={`grid ${columnMap[columns]} gap-8`}>
-          {collections.map((collection) => (
-            <CollectionCard
-              key={collection._id}
-              collection={collection}
-            />
+          {collections.map((collection, index) => (
+            <CollectionCard key={collection._id} collection={collection} index={index} />
           ))}
         </div>
       </div>

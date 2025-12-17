@@ -3,26 +3,31 @@
 import { type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import Button from "@/components/ui/Button";
 import { ArrowRightIcon, ChevronRightIcon } from "@/components/icons";
 
 /**
- * Collection Hero Module - RH/Arhaus Category Landing Style
+ * Collection Hero Module - Neobrutalism Style
  *
  * Full-width hero for collection/category pages with lifestyle imagery,
- * collection details, and category navigation tabs. Inspired by RH and
- * Arhaus category landing pages.
- *
- * Features:
- * - Full-width lifestyle image background
- * - Collection title and description overlay
- * - Category/subcategory navigation tabs with active states
- * - Atmospheric overlays for text readability
- * - Breadcrumb navigation support
- * - Optional product count display
- * - Responsive mobile layout
- * - Flexible height options
+ * bold typography, and high-contrast navigation tabs.
  */
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NEOBRUTALISM COLORS
+// ═══════════════════════════════════════════════════════════════════════════
+
+const colors = {
+  yellow: "#FFE566",
+  coral: "#FF6B6B",
+  violet: "#9B8CFF",
+  cyan: "#00D4FF",
+  cream: "#FFF9F0",
+  gray: "#F5F5F5",
+  black: "#000000",
+  white: "#FFFFFF",
+};
+
+const accentColors = [colors.yellow, colors.coral, colors.violet, colors.cyan];
 
 // ═══════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -103,25 +108,31 @@ export function CollectionHero({
     ? `${hotspot.x * 100}% ${hotspot.y * 100}%`
     : "center";
 
-  // Height mapping - RH style tall heroes
+  // Height mapping
   const heightClass = {
     medium: "min-h-[50vh]",
     tall: "min-h-[60vh]",
     full: "min-h-[80vh]",
   }[height];
 
-  // Overlay style mapping
-  const overlayClass = {
-    none: "",
-    "dark-bottom": "overlay-dark-bottom",
-    "warm-bottom": "overlay-warm-bottom",
-    "full-dark": "bg-black/40",
-  }[overlay];
+  // Overlay style
+  const getOverlayStyle = () => {
+    switch (overlay) {
+      case "dark-bottom":
+        return "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 40%, transparent 70%)";
+      case "warm-bottom":
+        return "linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 40%, transparent 70%)";
+      case "full-dark":
+        return "rgba(0,0,0,0.4)";
+      default:
+        return "none";
+    }
+  };
 
-  // Text color classes
-  const textColorClass = textColor === "light"
-    ? "text-[var(--background-paper)]"
-    : "text-[var(--foreground)]";
+  // Text colors
+  const isLight = textColor === "light";
+  const titleColor = isLight ? colors.white : colors.black;
+  const bodyColor = isLight ? "rgba(255,255,255,0.9)" : "rgba(0,0,0,0.7)";
 
   // Alignment classes
   const alignmentClass = alignment === "center"
@@ -137,9 +148,9 @@ export function CollectionHero({
   }[spacing];
 
   return (
-    <section className={`collection-hero ${heightClass} ${spacingClass} relative`}>
+    <section className={`relative ${heightClass} ${spacingClass}`}>
       {/* Background Image */}
-      <div className="collection-hero-media">
+      <div className="absolute inset-0">
         <Image
           src={imageUrl}
           alt={imageAlt}
@@ -153,26 +164,30 @@ export function CollectionHero({
 
       {/* Overlay for text readability */}
       {overlay !== "none" && (
-        <div className={`absolute inset-0 z-[1] ${overlayClass}`} />
+        <div
+          className="absolute inset-0 z-[1]"
+          style={{ background: getOverlayStyle() }}
+        />
       )}
 
       {/* Content Container */}
       <div className="container mx-auto h-full flex flex-col justify-end relative z-10 px-6 py-16 md:px-8">
         {/* Breadcrumb Navigation */}
         {showBreadcrumb && breadcrumb.length > 0 && (
-          <nav
-            className={`mb-8 ${textColorClass} opacity-80`}
-            aria-label="Breadcrumb"
-          >
-            <ol className="flex items-center gap-2 text-xs uppercase tracking-wider">
+          <nav className="mb-8" aria-label="Breadcrumb">
+            <ol className="flex items-center gap-2">
               {breadcrumb.map((item, index) => (
                 <li key={index} className="flex items-center gap-2">
                   {index > 0 && (
-                    <ChevronRightIcon className="w-3 h-3 opacity-60" />
+                    <ChevronRightIcon
+                      className="w-4 h-4"
+                      style={{ color: isLight ? "rgba(255,255,255,0.6)" : "rgba(0,0,0,0.4)" }}
+                    />
                   )}
                   <Link
                     href={item.href}
-                    className="hover:opacity-100 transition-opacity"
+                    className="text-xs font-bold uppercase tracking-wider hover:underline underline-offset-4"
+                    style={{ color: isLight ? "rgba(255,255,255,0.8)" : "rgba(0,0,0,0.6)" }}
                   >
                     {item.label}
                   </Link>
@@ -183,29 +198,52 @@ export function CollectionHero({
         )}
 
         {/* Main Content */}
-        <div className={`collection-hero-content max-w-4xl ${alignmentClass}`}>
+        <div className={`max-w-4xl ${alignmentClass}`}>
           {/* Subtitle / Eyebrow */}
           {subtitle && (
-            <p className={`subtitle-editorial mb-4 ${textColor === "light" ? "subtitle-editorial-light" : ""}`}>
-              {subtitle}
-            </p>
+            <div
+              className="inline-block px-4 py-2 mb-6 border-[3px] border-black shadow-[4px_4px_0_0_#000]"
+              style={{ backgroundColor: colors.coral }}
+            >
+              <span className="text-xs md:text-sm font-black uppercase tracking-wider text-black">
+                {subtitle}
+              </span>
+            </div>
           )}
 
           {/* Title */}
-          <h1 className={`title-editorial mb-4 ${textColor === "light" ? "title-editorial-light" : ""}`}>
+          <h1
+            className="text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight mb-4"
+            style={{
+              color: titleColor,
+              textShadow: isLight ? "4px 4px 0 rgba(0,0,0,0.3)" : "none",
+            }}
+          >
             {title}
           </h1>
 
           {/* Product Count */}
           {productCount !== undefined && (
-            <p className={`eyebrow mb-6 ${textColorClass} opacity-70`}>
-              {productCount} {productCount === 1 ? "Product" : "Products"}
-            </p>
+            <div
+              className="inline-block px-3 py-1 mb-6 border-[2px] border-black"
+              style={{ backgroundColor: colors.white }}
+            >
+              <span className="text-sm font-bold text-black">
+                {productCount} {productCount === 1 ? "Product" : "Products"}
+              </span>
+            </div>
           )}
 
           {/* Description */}
           {description && (
-            <p className={`body-lg max-w-2xl mb-8 ${textColorClass} ${textColor === "light" ? "opacity-90" : "opacity-80"} ${alignment === "center" ? "mx-auto" : ""}`}>
+            <p
+              className="text-lg md:text-xl max-w-2xl mb-8"
+              style={{
+                color: bodyColor,
+                marginLeft: alignment === "center" ? "auto" : undefined,
+                marginRight: alignment === "center" ? "auto" : undefined,
+              }}
+            >
               {description}
             </p>
           )}
@@ -213,43 +251,45 @@ export function CollectionHero({
           {/* CTA Button */}
           {cta && (
             <div className="mb-8">
-              <Button
-                variant={textColor === "light" ? "outline" : "primary"}
-                size="lg"
-                onClick={() => window.location.href = cta.href}
-                rightIcon={<ArrowRightIcon className="w-4 h-4" />}
-                className={textColor === "light" ? "border-white/30 text-white hover:bg-white/10" : ""}
+              <a
+                href={cta.href}
+                className="inline-flex items-center gap-3 px-8 py-4 font-black uppercase tracking-wider text-black border-[3px] border-black shadow-[6px_6px_0_0_#000] hover:translate-x-[-3px] hover:translate-y-[-3px] hover:shadow-[9px_9px_0_0_#000] transition-all"
+                style={{ backgroundColor: colors.yellow }}
               >
                 {cta.label}
-              </Button>
+                <ArrowRightIcon className="w-5 h-5" />
+              </a>
             </div>
           )}
 
           {/* Category Navigation Tabs */}
           {categories.length > 0 && (
-            <nav className="collection-nav" aria-label="Category navigation">
-              {categories.map((category, index) => (
-                <Link
-                  key={index}
-                  href={category.href}
-                  className={`collection-nav-item ${category.active ? "active" : ""}`}
-                  aria-current={category.active ? "page" : undefined}
-                >
-                  {category.label}
-                </Link>
-              ))}
+            <nav className="flex flex-wrap gap-3" aria-label="Category navigation">
+              {categories.map((category, index) => {
+                const accentColor = accentColors[index % accentColors.length];
+                return (
+                  <Link
+                    key={index}
+                    href={category.href}
+                    className={`px-5 py-3 font-bold uppercase tracking-wider text-sm border-[3px] border-black transition-all ${
+                      category.active
+                        ? "shadow-[4px_4px_0_0_#000] translate-x-[-2px] translate-y-[-2px]"
+                        : "shadow-[2px_2px_0_0_#000] hover:shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px]"
+                    }`}
+                    style={{
+                      backgroundColor: category.active ? accentColor : colors.white,
+                      color: colors.black,
+                    }}
+                    aria-current={category.active ? "page" : undefined}
+                  >
+                    {category.label}
+                  </Link>
+                );
+              })}
             </nav>
           )}
         </div>
       </div>
-
-      {/* Subtle grain texture overlay - MAISON signature */}
-      <div
-        className="absolute inset-0 opacity-[0.03] pointer-events-none z-[2]"
-        style={{
-          backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E\")"
-        }}
-      />
     </section>
   );
 }

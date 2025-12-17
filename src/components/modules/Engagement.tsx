@@ -6,15 +6,43 @@ import { PortableText, type PortableTextBlock } from "@portabletext/react";
 import { XIcon } from "@/components/icons";
 
 // ============================================================================
+// NEOBRUTALISM COLOR PALETTE
+// ============================================================================
+
+const colors = {
+  yellow: "#FFE566",
+  coral: "#FF6B6B",
+  violet: "#9B8CFF",
+  cyan: "#00D4FF",
+  cream: "#FFF9F0",
+  gray: "#F5F5F5",
+};
+
+const accentColors = [colors.yellow, colors.coral, colors.violet, colors.cyan];
+
+// ============================================================================
 // TYPE DEFINITIONS
 // ============================================================================
 
-type BackgroundColor = "default" | "gradient" | "transparent" | "secondary";
+type BackgroundColor = "default" | "yellow" | "coral" | "violet" | "cyan" | "cream" | "white";
 
 interface CTAConfig {
   text: string;
   url: string;
   variant?: "primary" | "secondary" | "ghost" | "outline";
+}
+
+function getBackgroundStyle(bg: BackgroundColor = "default"): string {
+  const bgMap: Record<string, string> = {
+    default: colors.gray,
+    yellow: colors.yellow,
+    coral: colors.coral,
+    violet: colors.violet,
+    cyan: colors.cyan,
+    cream: colors.cream,
+    white: "#FFFFFF",
+  };
+  return bgMap[bg] || bgMap.default;
 }
 
 // ============================================================================
@@ -29,7 +57,7 @@ export interface AnnouncementBarProps {
   };
   icon?: ReactNode;
   dismissible?: boolean;
-  variant?: "default" | "gradient" | "highlight";
+  variant?: "default" | "yellow" | "coral" | "violet" | "black";
   backgroundColor?: string;
 }
 
@@ -45,12 +73,10 @@ export function AnnouncementBar({
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Check localStorage for dismissal
     const dismissed = localStorage.getItem("announcement-dismissed");
     if (dismissed === "true") {
       setIsDismissed(true);
     } else {
-      // Subtle mount animation delay
       setTimeout(() => setIsVisible(true), 100);
     }
   }, []);
@@ -67,59 +93,58 @@ export function AnnouncementBar({
 
   if (isDismissed) return null;
 
-  const getBackgroundStyle = () => {
-    if (backgroundColor) return { backgroundColor };
+  const getVariantStyles = () => {
+    if (backgroundColor) return { backgroundColor, borderColor: "#000000" };
 
     switch (variant) {
-      case "gradient":
-        return {
-          background: "var(--gradient-primary)",
-        };
-      case "highlight":
-        return {
-          background: "linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(6, 182, 212, 0.2) 100%)",
-          borderBottom: "1px solid var(--border)",
-        };
+      case "yellow":
+        return { backgroundColor: colors.yellow, borderColor: "#000000" };
+      case "coral":
+        return { backgroundColor: colors.coral, borderColor: "#000000" };
+      case "violet":
+        return { backgroundColor: colors.violet, borderColor: "#000000" };
+      case "black":
+        return { backgroundColor: "#000000", borderColor: "#000000" };
       default:
-        return {
-          background: "var(--surface)",
-          borderBottom: "1px solid var(--border)",
-        };
+        return { backgroundColor: "#FFFFFF", borderColor: "#000000" };
     }
   };
 
+  const isBlack = variant === "black";
+  const styles = getVariantStyles();
+
   return (
     <div
-      className="relative overflow-hidden transition-all duration-300"
+      className="relative overflow-hidden transition-all duration-300 border-b-[3px]"
       style={{
-        ...getBackgroundStyle(),
+        ...styles,
         opacity: isVisible ? 1 : 0,
         transform: isVisible ? "translateY(0)" : "translateY(-100%)",
       }}
     >
-      <div className="container">
+      <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between gap-4 py-3 px-4">
           <div className="flex items-center gap-3 flex-1 min-w-0">
             {icon && (
-              <div className="flex-shrink-0 w-5 h-5 text-[var(--accent-cyan)]">
+              <div className={`flex-shrink-0 w-6 h-6 ${isBlack ? "text-white" : "text-black"}`}>
                 {icon}
               </div>
             )}
-            <p className={`text-sm font-medium ${variant === "gradient" ? "text-white" : "text-[var(--foreground)]"}`}>
+            <p className={`text-sm font-bold ${isBlack ? "text-white" : "text-black"}`}>
               {message}
             </p>
             {link && (
               <a
                 href={link.url}
-                className={`text-sm font-semibold hover:underline flex-shrink-0 inline-flex items-center gap-1 transition-colors ${
-                  variant === "gradient"
-                    ? "text-white hover:text-white/90"
-                    : "text-[var(--accent-violet)] hover:text-[var(--accent-cyan)]"
+                className={`text-sm font-bold uppercase tracking-wider flex-shrink-0 inline-flex items-center gap-1 transition-colors underline decoration-2 underline-offset-2 ${
+                  isBlack
+                    ? "text-white hover:text-[#FFE566]"
+                    : "text-black hover:text-[#FF6B6B]"
                 }`}
               >
                 {link.text}
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
+                  <path strokeLinecap="square" strokeLinejoin="miter" d="M9 5l7 7-7 7" />
                 </svg>
               </a>
             )}
@@ -127,8 +152,10 @@ export function AnnouncementBar({
           {dismissible && (
             <button
               onClick={handleDismiss}
-              className={`flex-shrink-0 p-1 rounded-lg hover:bg-white/10 transition-colors ${
-                variant === "gradient" ? "text-white" : "text-[var(--foreground-muted)]"
+              className={`flex-shrink-0 w-8 h-8 flex items-center justify-center border-[2px] border-black transition-colors ${
+                isBlack
+                  ? "text-white bg-transparent hover:bg-white hover:text-black"
+                  : "text-black bg-transparent hover:bg-black hover:text-white"
               }`}
               aria-label="Dismiss announcement"
             >
@@ -214,27 +241,19 @@ export function Countdown({
     return () => clearInterval(interval);
   }, [targetDate]);
 
-  const getBackgroundClass = () => {
-    switch (backgroundColor) {
-      case "gradient":
-        return "bg-gradient-to-br from-[var(--accent-violet)]/10 to-[var(--accent-cyan)]/10";
-      case "transparent":
-        return "bg-transparent";
-      case "secondary":
-        return "bg-[var(--background-secondary)]";
-      default:
-        return "bg-[var(--surface)]";
-    }
-  };
+  const CountdownUnit = ({ value, label, index, isChanging }: { value: number; label: string; index: number; isChanging: boolean }) => {
+    const accentColor = accentColors[index % accentColors.length];
 
-  const TimeUnit = ({ value, label, isChanging }: { value: number; label: string; isChanging: boolean }) => {
     if (variant === "compact") {
       return (
-        <div className="inline-flex items-baseline gap-1">
-          <span className={`text-4xl font-bold text-gradient transition-transform duration-200 ${isChanging ? "scale-110" : ""}`}>
+        <div className="inline-flex items-baseline gap-2">
+          <span
+            className={`text-4xl font-black transition-transform duration-200 ${isChanging ? "scale-110" : ""}`}
+            style={{ color: accentColor }}
+          >
             {String(value).padStart(2, "0")}
           </span>
-          <span className="text-sm text-[var(--foreground-muted)] uppercase tracking-wider">{label}</span>
+          <span className="text-sm font-bold uppercase tracking-wider text-gray-600">{label}</span>
         </div>
       );
     }
@@ -242,13 +261,13 @@ export function Countdown({
     if (variant === "hero") {
       return (
         <div className="flex flex-col items-center">
-          <div className="relative">
-            <div className={`text-7xl md:text-8xl font-bold text-gradient transition-all duration-300 ${isChanging ? "scale-110" : "scale-100"}`}>
-              {String(value).padStart(2, "0")}
-            </div>
-            <div className="absolute -inset-4 bg-gradient-to-br from-[var(--accent-cyan)]/20 to-[var(--accent-violet)]/20 rounded-2xl blur-xl -z-10 opacity-50" />
+          <div
+            className={`text-6xl md:text-8xl font-black transition-all duration-300 ${isChanging ? "scale-110" : "scale-100"}`}
+            style={{ color: accentColor }}
+          >
+            {String(value).padStart(2, "0")}
           </div>
-          <div className="text-lg md:text-xl text-[var(--foreground-muted)] uppercase tracking-widest mt-4 font-semibold">
+          <div className="text-lg md:text-xl font-bold uppercase tracking-widest mt-4 text-black">
             {label}
           </div>
         </div>
@@ -257,11 +276,14 @@ export function Countdown({
 
     // Default card variant
     return (
-      <div className="glass-card p-6 min-w-[100px] text-center">
-        <div className={`text-5xl md:text-6xl font-bold text-gradient mb-2 transition-transform duration-200 ${isChanging ? "scale-110" : ""}`}>
+      <div className="bg-white p-6 min-w-[100px] text-center border-[3px] border-black shadow-[4px_4px_0_0_#000]">
+        <div
+          className={`text-5xl md:text-6xl font-black mb-2 transition-transform duration-200 ${isChanging ? "scale-110" : ""}`}
+          style={{ color: accentColor }}
+        >
           {String(value).padStart(2, "0")}
         </div>
-        <div className="text-sm text-[var(--foreground-muted)] uppercase tracking-wider font-medium">
+        <div className="text-sm font-bold uppercase tracking-wider text-gray-600">
           {label}
         </div>
       </div>
@@ -276,31 +298,35 @@ export function Countdown({
   ].filter(unit => unit.show);
 
   return (
-    <section className={`section ${getBackgroundClass()}`}>
-      <div className="container">
+    <section
+      className="py-16 px-6"
+      style={{ backgroundColor: getBackgroundStyle(backgroundColor) }}
+    >
+      <div className="max-w-6xl mx-auto">
         <div className={`${variant === "hero" ? "max-w-6xl" : "max-w-4xl"} mx-auto text-center`}>
           {title && (
-            <h2 className={`${variant === "hero" ? "display-lg" : "heading-lg"} mb-4`}>
+            <h2 className="text-4xl md:text-5xl font-black tracking-tight text-black mb-4">
               {title}
             </h2>
           )}
           {subtitle && (
-            <p className="body-lg mb-12 max-w-2xl mx-auto">
+            <p className="text-lg text-gray-700 mb-12 max-w-2xl mx-auto">
               {subtitle}
             </p>
           )}
 
           {isExpired ? (
-            <div className="glass-card p-12">
-              <p className="text-3xl font-bold text-gradient">{expiredMessage}</p>
+            <div className="bg-white p-12 border-[4px] border-black shadow-[6px_6px_0_0_#000]">
+              <p className="text-3xl font-black text-[#FF6B6B]">{expiredMessage}</p>
             </div>
           ) : (
             <div className={`flex ${variant === "compact" ? "flex-wrap justify-center gap-6" : "flex-wrap md:flex-nowrap justify-center gap-4 md:gap-6"} mb-8`}>
-              {units.map((unit) => (
-                <TimeUnit
+              {units.map((unit, index) => (
+                <CountdownUnit
                   key={unit.label}
                   value={unit.value}
                   label={unit.label}
+                  index={index}
                   isChanging={unit.value !== unit.prev}
                 />
               ))}
@@ -311,15 +337,15 @@ export function Countdown({
             <div className="mt-8">
               <a
                 href={cta.url}
-                className={`btn ${
+                className={`inline-block px-8 py-4 font-bold uppercase tracking-wider border-[3px] border-black transition-all duration-200 ${
                   cta.variant === "secondary"
-                    ? "btn-secondary"
+                    ? "bg-white text-black hover:bg-[#F5F5F5]"
                     : cta.variant === "ghost"
-                    ? "btn-ghost"
+                    ? "bg-transparent text-black hover:bg-[#FFE566]"
                     : cta.variant === "outline"
-                    ? "border border-[var(--border)] bg-transparent text-[var(--foreground)] hover:bg-[var(--surface)] hover:border-[var(--border-hover)]"
-                    : "btn-primary"
-                } btn-lg`}
+                    ? "bg-transparent text-black hover:bg-[#FFE566]"
+                    : "bg-[#FFE566] text-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000]"
+                }`}
               >
                 {cta.text}
               </a>
@@ -359,7 +385,6 @@ export function StickyCta({
   const [isVisible, setIsVisible] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
 
-  // Check localStorage for dismissed state on mount
   useEffect(() => {
     if (dismissible && id) {
       const dismissed = localStorage.getItem(`sticky-cta-dismissed-${id}`);
@@ -376,7 +401,7 @@ export function StickyCta({
     };
 
     window.addEventListener("scroll", handleScroll);
-    handleScroll(); // Check initial scroll position
+    handleScroll();
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, [showAfterScroll]);
@@ -397,23 +422,11 @@ export function StickyCta({
         return `${base} bottom-6 left-6`;
       case "bottom-center":
         return `${base} bottom-6 left-1/2 -translate-x-1/2`;
-      default: // bottom-right
+      default:
         return `${base} bottom-6 right-6`;
     }
   };
 
-  const getVariantClasses = () => {
-    switch (variant) {
-      case "pill":
-        return "rounded-full px-8 py-4 shadow-xl";
-      case "expanded":
-        return "rounded-2xl px-6 py-4 shadow-xl flex items-center gap-3";
-      default: // button
-        return "btn btn-primary btn-lg shadow-xl";
-    }
-  };
-
-  // Don't render if dismissed
   if (isDismissed) return null;
 
   return (
@@ -422,36 +435,30 @@ export function StickyCta({
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
       }`}
     >
-      {/* Dismiss button */}
       {dismissible && (
         <button
           onClick={handleDismiss}
-          className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-gray-800 border border-gray-600 text-gray-400 hover:text-white hover:bg-gray-700 flex items-center justify-center transition-colors z-10"
+          className="absolute -top-3 -right-3 w-8 h-8 bg-white border-[2px] border-black text-black hover:bg-[#FF6B6B] hover:text-white flex items-center justify-center transition-colors z-10"
           aria-label="Dismiss"
         >
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
+            <path strokeLinecap="square" strokeLinejoin="miter" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       )}
       <a
         href={url}
-        className={`${getVariantClasses()} block ${
-          variant === "pill" || variant === "expanded"
-            ? "bg-gradient-to-r from-[var(--accent-violet)] to-[var(--accent-cyan)] text-white font-semibold hover:shadow-2xl hover:scale-105"
-            : ""
+        className={`block px-8 py-4 font-bold uppercase tracking-wider bg-[#FFE566] text-black border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all duration-200 ${
+          variant === "expanded" ? "flex items-center gap-3" : ""
         }`}
-        style={{
-          backdropFilter: variant === "expanded" ? "blur(12px)" : undefined,
-        }}
       >
         {icon && variant === "expanded" && (
           <div className="w-6 h-6 flex-shrink-0">{icon}</div>
         )}
         <span>{text}</span>
-        {!icon && variant !== "pill" && (
-          <svg className="w-5 h-5 ml-2 inline" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        {!icon && (
+          <svg className="w-5 h-5 ml-2 inline" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
+            <path strokeLinecap="square" strokeLinejoin="miter" d="M13 7l5 5m0 0l-5 5m5-5H6" />
           </svg>
         )}
       </a>
@@ -470,7 +477,7 @@ interface FormField {
   type: 'text' | 'email' | 'phone' | 'textarea' | 'select';
   required?: boolean;
   placeholder?: string;
-  options?: string[]; // For select fields
+  options?: string[];
 }
 
 interface FormModule {
@@ -494,7 +501,6 @@ export interface ModalProps {
   formModule?: FormModule;
 }
 
-// Helper to check if content is Portable Text
 function isPortableText(content: any): content is PortableTextBlock[] {
   return Array.isArray(content) && content.length > 0 && content[0]?._type === "block";
 }
@@ -522,12 +528,8 @@ function ModalForm({ formModule }: { formModule: FormModule }) {
     setError(null);
 
     try {
-      // Simulate form submission
       await new Promise(resolve => setTimeout(resolve, 1000));
-
-      // Here you would typically send the data to your backend
       console.log('Form submitted:', formData);
-
       setIsSuccess(true);
       setFormData({});
     } catch (err) {
@@ -540,12 +542,12 @@ function ModalForm({ formModule }: { formModule: FormModule }) {
   if (isSuccess) {
     return (
       <div className="text-center py-8">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-500/10 mb-4">
-          <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+        <div className="inline-flex items-center justify-center w-16 h-16 bg-[#00D4FF] border-[3px] border-black mb-4">
+          <svg className="w-8 h-8 text-black" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
+            <path strokeLinecap="square" strokeLinejoin="miter" d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <p className="text-lg font-medium text-[var(--foreground)]">
+        <p className="text-lg font-bold text-black">
           {formModule.successMessage || 'Thank you for your submission!'}
         </p>
       </div>
@@ -553,7 +555,7 @@ function ModalForm({ formModule }: { formModule: FormModule }) {
   }
 
   const renderField = (field: FormField) => {
-    const baseClasses = "w-full px-4 py-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-cyan)] focus:border-transparent transition-all";
+    const baseClasses = "w-full px-4 py-3 bg-white border-[3px] border-black text-black placeholder:text-gray-500 focus:outline-none focus:shadow-[3px_3px_0_0_#FFE566] transition-shadow";
 
     switch (field.type) {
       case 'textarea':
@@ -633,16 +635,16 @@ function ModalForm({ formModule }: { formModule: FormModule }) {
     <form onSubmit={handleSubmit} className="space-y-4">
       {fields.map((field) => (
         <div key={field._key}>
-          <label htmlFor={field.name} className="block text-sm font-medium text-[var(--foreground)] mb-2">
+          <label htmlFor={field.name} className="block text-sm font-bold uppercase tracking-wider text-black mb-2">
             {field.label}
-            {field.required && <span className="text-red-500 ml-1">*</span>}
+            {field.required && <span className="text-[#FF6B6B] ml-1">*</span>}
           </label>
           {renderField(field)}
         </div>
       ))}
 
       {error && (
-        <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg text-red-500 text-sm">
+        <div className="p-4 bg-[#FF6B6B] border-[2px] border-black text-black text-sm font-medium">
           {error}
         </div>
       )}
@@ -650,7 +652,7 @@ function ModalForm({ formModule }: { formModule: FormModule }) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full btn btn-primary btn-lg disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full px-8 py-4 font-bold uppercase tracking-wider bg-[#FFE566] text-black border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[4px_4px_0_0_#000]"
       >
         {isSubmitting ? 'Submitting...' : (formModule.submitButtonText || 'Submit')}
       </button>
@@ -687,7 +689,6 @@ export function Modal({
   useEffect(() => {
     if (hasTriggeredRef.current) return;
 
-    // Check if modal was already shown
     if (showOnce) {
       const wasShown = localStorage.getItem(`modal-${id}-shown`);
       if (wasShown === "true") return;
@@ -760,7 +761,6 @@ export function Modal({
     }
   };
 
-  // Expose method to manually open modal
   useEffect(() => {
     if (trigger === "manual") {
       (window as any)[`openModal${id}`] = () => setIsOpen(true);
@@ -772,11 +772,11 @@ export function Modal({
   const getVariantClasses = () => {
     switch (variant) {
       case "fullscreen":
-        return "w-full h-full max-w-none rounded-none";
+        return "w-full h-full max-w-none";
       case "slide-in":
-        return "h-full w-full max-w-2xl ml-auto rounded-none";
+        return "h-full w-full max-w-2xl ml-auto";
       default:
-        return "w-full max-w-2xl rounded-2xl max-h-[90vh] overflow-y-auto";
+        return "w-full max-w-2xl max-h-[90vh] overflow-y-auto";
     }
   };
 
@@ -793,18 +793,15 @@ export function Modal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-300"
       onClick={handleBackdropClick}
-      style={{
-        backgroundColor: "rgba(0, 0, 0, 0.8)",
-        backdropFilter: "blur(8px)",
-      }}
+      style={{ backgroundColor: "rgba(0, 0, 0, 0.85)" }}
     >
       <div
-        className={`${getVariantClasses()} ${getAnimationClasses()} bg-[var(--background)] border border-[var(--border)] shadow-2xl transition-all duration-300 relative`}
+        className={`${getVariantClasses()} ${getAnimationClasses()} bg-white border-[4px] border-black shadow-[8px_8px_0_0_#000] transition-all duration-300 relative`}
       >
         {/* Close Button */}
         <button
           onClick={handleClose}
-          className="absolute top-4 right-4 z-10 p-2 rounded-lg bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--foreground)] transition-colors"
+          className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center bg-white border-[3px] border-black text-black hover:bg-[#FF6B6B] hover:text-white transition-colors"
           aria-label="Close modal"
         >
           <XIcon className="w-5 h-5" />
@@ -812,22 +809,21 @@ export function Modal({
 
         {/* Image */}
         {image && (
-          <div className="relative w-full h-48 md:h-64 overflow-hidden">
+          <div className="relative w-full h-48 md:h-64 overflow-hidden border-b-[4px] border-black">
             <img
               src={image}
               alt={title || "Modal image"}
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[var(--background)]/50" />
           </div>
         )}
 
         {/* Content */}
         <div className={`p-8 ${image ? "md:p-12" : "md:p-16"}`}>
           {title && (
-            <h2 className="heading-lg mb-6">{title}</h2>
+            <h2 className="text-3xl md:text-4xl font-black tracking-tight text-black mb-6">{title}</h2>
           )}
-          <div className="body-lg mb-8 text-[var(--foreground-muted)] prose prose-invert max-w-none">
+          <div className="text-lg text-gray-700 mb-8">
             {isPortableText(content) ? (
               <PortableText value={content} />
             ) : (
@@ -838,15 +834,15 @@ export function Modal({
           {cta && (
             <a
               href={cta.url}
-              className={`btn ${
+              className={`inline-block px-8 py-4 font-bold uppercase tracking-wider border-[3px] border-black transition-all duration-200 ${
                 cta.variant === "secondary"
-                  ? "btn-secondary"
+                  ? "bg-white text-black hover:bg-[#F5F5F5]"
                   : cta.variant === "ghost"
-                  ? "btn-ghost"
+                  ? "bg-transparent text-black hover:bg-[#FFE566]"
                   : cta.variant === "outline"
-                  ? "border border-[var(--border)] bg-transparent text-[var(--foreground)] hover:bg-[var(--surface)] hover:border-[var(--border-hover)]"
-                  : "btn-primary"
-              } btn-lg w-full md:w-auto`}
+                  ? "bg-transparent text-black hover:bg-[#FFE566]"
+                  : "bg-[#FFE566] text-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000]"
+              }`}
               onClick={handleClose}
             >
               {cta.text}
@@ -855,7 +851,7 @@ export function Modal({
 
           {/* Embedded Form */}
           {formModule?.formType && (
-            <div className="mt-6 pt-6 border-t border-white/10">
+            <div className="mt-6 pt-6 border-t-[3px] border-black">
               <ModalForm formModule={formModule} />
             </div>
           )}

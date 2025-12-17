@@ -28,7 +28,7 @@ export function HeroDefaultExample() {
         label: "View Documentation",
         onClick: () => console.log("Secondary CTA clicked"),
       }}
-      backgroundStyle="gradient-orbs"
+      backgroundStyle="geometric"
       alignment="center"
     />
   );
@@ -173,7 +173,6 @@ export function HeroMinimalExample() {
         variant: "primary",
         onClick: () => console.log("Get started"),
       }}
-      showBackground={true}
     />
   );
 }
@@ -189,7 +188,7 @@ export function HeroMinimalCleanExample() {
         variant: "primary",
         onClick: () => console.log("Start building"),
       }}
-      showBackground={false}
+      backgroundColor="default"
     />
   );
 }

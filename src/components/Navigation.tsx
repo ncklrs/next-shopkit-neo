@@ -147,20 +147,20 @@ function DropdownLinkItem({ item, onClick }: { item: BaseNavLink; onClick?: () =
       target={isExternal ? "_blank" : undefined}
       rel={isExternal ? "noopener noreferrer" : undefined}
       onClick={onClick}
-      className="group block select-none rounded-md p-5 leading-none no-underline outline-none transition-all duration-500 hover:bg-[var(--surface)] focus:bg-[var(--surface)]"
+      className="group block select-none p-5 leading-none no-underline outline-none transition-all border-2 border-black bg-white hover:bg-[#FFE566] shadow-[3px_3px_0_black] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_black]"
     >
       <div className="flex items-start gap-5">
         {item.icon && (
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--surface)] text-[var(--primary)] group-hover:bg-[var(--primary)]/10 transition-all duration-500">
-            <span className="text-base">{item.icon}</span>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-black bg-white text-black group-hover:bg-[#FF6B6B] transition-all">
+            <span className="text-base font-bold">{item.icon}</span>
           </div>
         )}
         <div className="flex-1 min-w-0">
-          <div className="text-sm font-medium tracking-wide text-[var(--foreground)] group-hover:text-[var(--primary)] transition-all duration-500">
+          <div className="text-sm font-bold tracking-wide text-black uppercase">
             {item.label}
           </div>
           {item.description && (
-            <p className="mt-2 text-xs leading-relaxed tracking-wide text-[var(--foreground-muted)] line-clamp-2">
+            <p className="mt-2 text-xs leading-relaxed tracking-wide text-black line-clamp-2">
               {item.description}
             </p>
           )}
@@ -184,31 +184,30 @@ function MegaMenuContent({ item }: { item: NavLink }) {
     <div className={`grid gap-8 p-10 w-[min(90vw,900px)] ${gridCols}`}>
       {/* Featured Item - First */}
       {hasFeature && (
-        <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-[var(--primary)]/10 via-[var(--surface)] to-[var(--surface)] border border-[var(--border-hairline)] transition-all duration-500 hover:shadow-lg">
+        <div className="relative overflow-hidden border-3 border-black bg-[#00D4FF] shadow-[6px_6px_0_black] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[4px_4px_0_black]">
           {featured.image && (
-            <div className="aspect-[16/9] relative overflow-hidden">
+            <div className="aspect-[16/9] relative overflow-hidden border-b-3 border-black">
               <Image
                 src={urlFor(featured.image).width(400).height(225).url()}
                 alt={featured.title || "Featured"}
                 fill
-                className="object-cover transition-transform duration-700 hover:scale-105"
+                className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--background)] to-transparent" />
             </div>
           )}
           <div className="p-5">
             {featured.title && (
-              <h4 className="font-semibold tracking-wide text-[var(--foreground)]">{featured.title}</h4>
+              <h4 className="font-bold tracking-wide text-black uppercase">{featured.title}</h4>
             )}
             {featured.description && (
-              <p className="mt-2 text-xs tracking-wide leading-relaxed text-[var(--foreground-muted)] line-clamp-2">
+              <p className="mt-2 text-xs tracking-wide leading-relaxed text-black line-clamp-2">
                 {featured.description}
               </p>
             )}
             {featured.link && (
               <Link
                 href={getNavHref(featured.link)}
-                className="mt-4 inline-flex items-center gap-2 text-xs font-medium tracking-wider uppercase text-[var(--primary)] hover:gap-3 transition-all duration-300"
+                className="mt-4 inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-black hover:gap-3 transition-all border-2 border-black bg-white px-3 py-1.5 shadow-[2px_2px_0_black] hover:bg-[#FFE566]"
               >
                 {featured.link.label || "Learn more"}
                 <ArrowRightIcon className="w-3.5 h-3.5" />
@@ -222,7 +221,7 @@ function MegaMenuContent({ item }: { item: NavLink }) {
       {columns.map((column, colIndex) => (
         <div key={colIndex} className="space-y-5">
           {column.title && (
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-[var(--foreground-muted)] px-5">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-black px-5 border-b-2 border-black pb-2">
               {column.title}
             </h3>
           )}
@@ -232,19 +231,19 @@ function MegaMenuContent({ item }: { item: NavLink }) {
                 key={linkIndex}
                 href={getNavHref(link)}
                 target={link.linkType === "external" ? "_blank" : undefined}
-                className="group flex items-start gap-5 rounded-md p-5 transition-all duration-500 hover:bg-[var(--surface)]"
+                className="group flex items-start gap-5 p-5 transition-all border-2 border-black bg-white hover:bg-[#FFE566] shadow-[3px_3px_0_black] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_black]"
               >
                 {link.icon && (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--surface)] text-[var(--primary)] group-hover:bg-[var(--primary)]/10 transition-all duration-500">
-                    <span className="text-sm">{link.icon}</span>
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-black bg-white text-black group-hover:bg-[#FF6B6B] transition-all">
+                    <span className="text-sm font-bold">{link.icon}</span>
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium tracking-wide text-[var(--foreground)] group-hover:text-[var(--primary)] transition-all duration-500">
+                  <div className="text-sm font-bold tracking-wide text-black uppercase">
                     {link.label}
                   </div>
                   {link.description && (
-                    <p className="mt-2 text-xs leading-relaxed tracking-wide text-[var(--foreground-muted)] line-clamp-2">
+                    <p className="mt-2 text-xs leading-relaxed tracking-wide text-black line-clamp-2">
                       {link.description}
                     </p>
                   )}
@@ -261,7 +260,7 @@ function MegaMenuContent({ item }: { item: NavLink }) {
 // Simple dropdown content - single column list
 function SimpleDropdownContent({ children }: { children: BaseNavLink[] }) {
   return (
-    <div className="flex flex-col gap-3 p-8 w-[380px]">
+    <div className="flex flex-col gap-3 p-8 w-[380px] bg-white">
       {children.map((child, childIndex) => (
         <DropdownLinkItem key={childIndex} item={child} />
       ))}
@@ -280,7 +279,7 @@ function MobileColumnSection({
   return (
     <div className="space-y-2">
       {column.title && (
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--foreground-muted)] px-3 pt-2">
+        <h4 className="text-xs font-bold uppercase tracking-wider text-black px-3 pt-2 border-b-2 border-black pb-1">
           {column.title}
         </h4>
       )}
@@ -288,18 +287,18 @@ function MobileColumnSection({
         <Link
           key={linkIndex}
           href={getNavHref(link)}
-          className="block py-2 px-3 rounded-lg text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface)] transition-colors"
+          className="block py-2 px-3 text-black border-2 border-transparent hover:border-black hover:bg-[#FFE566] transition-all font-semibold"
           onClick={onLinkClick}
           target={link.linkType === "external" ? "_blank" : undefined}
         >
           <div className="flex items-center gap-3">
             {link.icon && (
-              <span className="text-[var(--primary)]">{link.icon}</span>
+              <span className="text-black font-bold">{link.icon}</span>
             )}
             <div>
-              <div className="font-medium text-sm">{link.label}</div>
+              <div className="font-bold text-sm uppercase">{link.label}</div>
               {link.description && (
-                <div className="text-xs text-[var(--foreground-muted)] mt-0.5 line-clamp-1">
+                <div className="text-xs text-black mt-0.5 line-clamp-1">
                   {link.description}
                 </div>
               )}
@@ -386,7 +385,7 @@ export function Navigation({ settings }: NavigationProps) {
   return (
     <nav className={`nav ${scrolled ? "nav-scrolled" : ""}`}>
       <div className="nav-container">
-        <Link href="/" className="flex items-center">
+        <Link href="/" className="flex items-center border-3 border-black bg-white px-4 py-2 shadow-[4px_4px_0_black] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_black] transition-all">
           {logo ? (
             <Image
               src={urlFor(logo).width(120).url()}
@@ -407,10 +406,10 @@ export function Navigation({ settings }: NavigationProps) {
                 <NavigationMenuItem key={index}>
                   {hasDropdown(item) ? (
                     <>
-                      <NavigationMenuTrigger className="nav-link tracking-widest uppercase text-xs font-normal hover:text-[var(--foreground)] transition-all duration-500">
+                      <NavigationMenuTrigger className="nav-link tracking-widest uppercase text-xs font-bold border-[3px] border-black px-5 py-2.5 bg-white hover:bg-[#FFE566] shadow-[3px_3px_0_black] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_black] transition-all">
                         {item.label}
                       </NavigationMenuTrigger>
-                      <NavigationMenuContent className="animate-in fade-in-0 zoom-in-95 duration-500">
+                      <NavigationMenuContent className="animate-in fade-in-0 zoom-in-95 duration-300 border-3 border-black shadow-[6px_6px_0_black] bg-white">
                         {item.dropdownStyle === "columns" ? (
                           <MegaMenuContent item={item} />
                         ) : (
@@ -422,7 +421,7 @@ export function Navigation({ settings }: NavigationProps) {
                     <NavigationMenuLink asChild>
                       <Link
                         href={getNavHref(item)}
-                        className={`nav-link px-6 py-2 tracking-widest uppercase text-xs font-normal hover:text-[var(--foreground)] transition-all duration-500 ${isActiveLink(item) ? "text-[var(--foreground)]" : ""}`}
+                        className={`nav-link tracking-widest uppercase text-xs font-bold border-[3px] border-black px-5 py-2.5 bg-white hover:bg-[#FFE566] shadow-[3px_3px_0_black] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_black] transition-all ${isActiveLink(item) ? "bg-[#00D4FF]" : ""}`}
                         target={item.linkType === "external" ? "_blank" : undefined}
                       >
                         {item.label}
@@ -454,7 +453,7 @@ export function Navigation({ settings }: NavigationProps) {
           {/* Account/Login Button */}
           <Link
             href={isAuthenticated ? "/account" : "/account/login"}
-            className="flex items-center gap-2.5 text-xs font-normal tracking-widest uppercase text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-all duration-500"
+            className="flex items-center gap-2.5 text-xs font-bold tracking-widest uppercase border-2 border-black bg-white px-4 py-2 shadow-[3px_3px_0_black] hover:bg-[#FF6B6B] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_black] transition-all"
           >
             <User className="h-5 w-5" />
             <span className={authLoading ? "opacity-50" : ""}>
@@ -464,7 +463,7 @@ export function Navigation({ settings }: NavigationProps) {
 
           {/* Cart Button - visible when items in cart */}
           {totalQuantity > 0 && (
-            <div className="border-l border-[var(--border-hairline)] pl-8 ml-4">
+            <div className="border-l-3 border-black pl-8 ml-4">
               <CartButton onOpen={() => setCartDrawerOpen(true)} />
             </div>
           )}
@@ -474,7 +473,7 @@ export function Navigation({ settings }: NavigationProps) {
         <div className="nav-show-mobile items-center gap-2">
           <Link
             href={isAuthenticated ? "/account" : "/account/login"}
-            className="p-2 text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+            className="p-2 border-2 border-black bg-white shadow-[2px_2px_0_black] hover:bg-[#FF6B6B] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0_black] transition-all"
             aria-label={isAuthenticated ? "My Account" : "Login"}
           >
             <User className="h-5 w-5" />
@@ -483,7 +482,7 @@ export function Navigation({ settings }: NavigationProps) {
             <CartButton onOpen={() => setCartDrawerOpen(true)} />
           )}
           <button
-            className="p-2 text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+            className="p-2 border-2 border-black bg-white shadow-[2px_2px_0_black] hover:bg-[#FFE566] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0_black] transition-all"
             onClick={toggleMobileMenu}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
@@ -495,22 +494,22 @@ export function Navigation({ settings }: NavigationProps) {
 
       {/* Mobile Menu with Submenu Support */}
       {mobileMenuOpen && (
-        <div className="md:hidden absolute top-full left-0 right-0 bg-[var(--background)] border-b border-[var(--border-hairline)] shadow-2xl max-h-[80vh] overflow-y-auto backdrop-blur-xl">
+        <div className="md:hidden absolute top-full left-0 right-0 bg-white border-3 border-black shadow-[6px_6px_0_black] max-h-[80vh] overflow-y-auto">
           <div className="flex flex-col p-8">
             {navItems.map((item, index) => (
-              <div key={index} className="border-b border-[var(--border-hairline)]/30 last:border-b-0">
+              <div key={index} className="border-b-2 border-black last:border-b-0">
                 {hasDropdown(item) ? (
                   <div>
                     <button
                       onClick={() => toggleExpanded(index)}
-                      className="flex items-center justify-between w-full py-5 px-4 text-left text-[var(--foreground)] font-medium tracking-wide hover:bg-[var(--surface)] rounded-lg transition-all duration-500"
+                      className="flex items-center justify-between w-full py-5 px-4 text-left text-black font-bold tracking-wide hover:bg-[#FFE566] border-2 border-transparent hover:border-black transition-all"
                       aria-expanded={expandedItems.has(index)}
                     >
                       <span className="text-sm uppercase tracking-widest">{item.label}</span>
                       {expandedItems.has(index) ? (
-                        <ChevronUpIcon className="w-4 h-4 text-[var(--foreground-muted)] transition-transform duration-500" />
+                        <ChevronUpIcon className="w-4 h-4 transition-transform" />
                       ) : (
-                        <ChevronDownIcon className="w-4 h-4 text-[var(--foreground-muted)] transition-transform duration-500" />
+                        <ChevronDownIcon className="w-4 h-4 transition-transform" />
                       )}
                     </button>
 
@@ -533,14 +532,14 @@ export function Navigation({ settings }: NavigationProps) {
                             ))}
                             {/* Featured item in mobile */}
                             {(item.featuredItem?.title || item.featuredItem?.image) && (
-                              <div className="mt-4 pt-4 border-t border-[var(--border-hairline)]/50">
+                              <div className="mt-4 pt-4 border-t-2 border-black">
                                 <Link
                                   href={item.featuredItem.link ? getNavHref(item.featuredItem.link) : "#"}
-                                  className="block rounded-lg overflow-hidden bg-gradient-to-r from-[var(--primary)]/10 to-transparent hover:from-[var(--primary)]/20 transition-colors"
+                                  className="block overflow-hidden border-2 border-black bg-[#00D4FF] shadow-[4px_4px_0_black] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_black] transition-all"
                                   onClick={closeMobileMenu}
                                 >
                                   {item.featuredItem.image && (
-                                    <div className="aspect-[16/9] relative overflow-hidden">
+                                    <div className="aspect-[16/9] relative overflow-hidden border-b-2 border-black">
                                       <Image
                                         src={urlFor(item.featuredItem.image).width(400).height(225).url()}
                                         alt={item.featuredItem.title || "Featured"}
@@ -551,12 +550,12 @@ export function Navigation({ settings }: NavigationProps) {
                                   )}
                                   <div className="p-3">
                                     {item.featuredItem.title && (
-                                      <div className="font-medium text-sm text-[var(--foreground)]">
+                                      <div className="font-bold text-sm text-black uppercase">
                                         {item.featuredItem.title}
                                       </div>
                                     )}
                                     {item.featuredItem.description && (
-                                      <div className="text-xs text-[var(--foreground-muted)] mt-0.5 line-clamp-2">
+                                      <div className="text-xs text-black mt-0.5 line-clamp-2">
                                         {item.featuredItem.description}
                                       </div>
                                     )}
@@ -571,18 +570,18 @@ export function Navigation({ settings }: NavigationProps) {
                             <Link
                               key={childIndex}
                               href={getNavHref(child)}
-                              className="block py-2.5 px-3 rounded-lg text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface)] transition-colors"
+                              className="block py-2.5 px-3 text-black border-2 border-transparent hover:border-black hover:bg-[#FFE566] transition-all font-semibold"
                               onClick={closeMobileMenu}
                               target={child.linkType === "external" ? "_blank" : undefined}
                             >
                               <div className="flex items-center gap-3">
                                 {child.icon && (
-                                  <span className="text-[var(--primary)]">{child.icon}</span>
+                                  <span className="text-black font-bold">{child.icon}</span>
                                 )}
                                 <div>
-                                  <div className="font-medium text-sm">{child.label}</div>
+                                  <div className="font-bold text-sm uppercase">{child.label}</div>
                                   {child.description && (
-                                    <div className="text-xs text-[var(--foreground-muted)] mt-0.5">
+                                    <div className="text-xs text-black mt-0.5">
                                       {child.description}
                                     </div>
                                   )}
@@ -597,10 +596,10 @@ export function Navigation({ settings }: NavigationProps) {
                 ) : (
                   <Link
                     href={getNavHref(item)}
-                    className={`block py-5 px-4 rounded-lg font-medium tracking-widest uppercase text-sm transition-all duration-500 ${
+                    className={`block py-5 px-4 font-bold tracking-widest uppercase text-sm border-2 transition-all ${
                       isActiveLink(item)
-                        ? "text-[var(--primary)] bg-[var(--surface)]"
-                        : "text-[var(--foreground)] hover:bg-[var(--surface)]"
+                        ? "text-black bg-[#00D4FF] border-black"
+                        : "text-black hover:bg-[#FFE566] border-transparent hover:border-black"
                     }`}
                     onClick={closeMobileMenu}
                     aria-current={isActiveLink(item) ? "page" : undefined}
@@ -613,7 +612,7 @@ export function Navigation({ settings }: NavigationProps) {
 
             {/* Mobile CTA Buttons */}
             {showCta && (
-              <div className="pt-6 mt-6 border-t border-[var(--border-hairline)] flex flex-col gap-3">
+              <div className="pt-6 mt-6 border-t-3 border-black flex flex-col gap-3">
                 {ctaButtons.length > 0 ? (
                   ctaButtons.map((button, index) => (
                     <Link
@@ -622,7 +621,7 @@ export function Navigation({ settings }: NavigationProps) {
                       target={button.openInNewTab ? "_blank" : undefined}
                       rel={button.openInNewTab ? "noopener noreferrer" : undefined}
                       onClick={closeMobileMenu}
-                      className={`${BUTTON_VARIANT_CLASSES[button.variant] || BUTTON_VARIANT_CLASSES.primary} w-full justify-center`}
+                      className={`${BUTTON_VARIANT_CLASSES[button.variant] || BUTTON_VARIANT_CLASSES.primary} w-full justify-center border-2 border-black shadow-[4px_4px_0_black] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_black] font-bold uppercase transition-all`}
                     >
                       {button.label}
                     </Link>
@@ -631,7 +630,7 @@ export function Navigation({ settings }: NavigationProps) {
                   <Link
                     href={isAuthenticated ? "/account" : "/account/login"}
                     onClick={closeMobileMenu}
-                    className="btn btn-primary w-full justify-center"
+                    className="btn btn-primary w-full justify-center border-2 border-black shadow-[4px_4px_0_black] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[3px_3px_0_black] font-bold uppercase transition-all"
                   >
                     <User className="h-4 w-4 mr-2" />
                     {isAuthenticated ? "My Account" : "Login"}

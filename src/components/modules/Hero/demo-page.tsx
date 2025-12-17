@@ -76,7 +76,7 @@ function DefaultVariant() {
         label: "View Documentation",
         onClick: () => alert("Secondary CTA clicked!"),
       }}
-      backgroundStyle="gradient-orbs"
+      backgroundStyle="geometric"
       alignment="center"
     />
   );
@@ -208,7 +208,6 @@ function MinimalVariant() {
         variant: "primary",
         onClick: () => alert("Get started clicked!"),
       }}
-      showBackground={true}
     />
   );
 }

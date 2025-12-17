@@ -2,29 +2,61 @@
 
 import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
-import Button from "@/components/ui/Button";
+import Link from "next/link";
 import { ArrowLeftIcon, ArrowRightIcon, ShoppingCartIcon } from "@/components/icons";
+
+/**
+ * RecentlyViewed - Neobrutalism Style
+ * Recently viewed products carousel with bold borders and hard shadows
+ */
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NEOBRUTALISM COLORS
+// ═══════════════════════════════════════════════════════════════════════════
+
+const colors = {
+  yellow: "#FFE566",
+  coral: "#FF6B6B",
+  violet: "#9B8CFF",
+  cyan: "#00D4FF",
+  cream: "#FFF9F0",
+  gray: "#F5F5F5",
+  black: "#000000",
+  white: "#FFFFFF",
+};
+
+const accentColors = [colors.yellow, colors.coral, colors.violet, colors.cyan];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════════════════════
 
 function getBackgroundStyle(backgroundColor?: string): React.CSSProperties | undefined {
   if (!backgroundColor) return undefined;
 
   const colorMap: Record<string, string> = {
-    white: "var(--background)",
-    default: "var(--background)",
-    gray: "var(--background-secondary)",
-    secondary: "var(--background-secondary)",
-    primary: "var(--background-tertiary)",
-    tertiary: "var(--background-tertiary)",
+    white: colors.white,
+    default: colors.white,
+    gray: colors.gray,
+    secondary: colors.cream,
+    cream: colors.cream,
+    primary: colors.gray,
+    tertiary: colors.gray,
+    dark: colors.black,
     transparent: "transparent",
+    yellow: colors.yellow,
+    coral: colors.coral,
+    violet: colors.violet,
+    cyan: colors.cyan,
   };
 
   const mappedColor = colorMap[backgroundColor.toLowerCase()];
-  if (mappedColor) {
-    return { backgroundColor: mappedColor };
-  }
-
-  return { backgroundColor };
+  return mappedColor ? { backgroundColor: mappedColor } : { backgroundColor };
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TYPES
+// ═══════════════════════════════════════════════════════════════════════════
 
 interface Product {
   _id: string;
@@ -50,25 +82,31 @@ interface RecentlyViewedProps {
   onAddToCart?: (productId: string) => void;
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// PRODUCT CARD COMPONENT
+// ═══════════════════════════════════════════════════════════════════════════
+
 function ProductCard({
   product,
+  index,
   onAddToCart,
-  onClick,
 }: {
   product: Product;
+  index: number;
   onAddToCart?: (productId: string) => void;
-  onClick?: (product: Product) => void;
 }) {
+  const accentColor = accentColors[index % accentColors.length];
   const isOutOfStock = product.availableForSale === false;
+  const productUrl = `/products/${product.slug}`;
 
   return (
     <div className="flex-shrink-0 w-56 group">
-      <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] overflow-hidden transition-all duration-300 hover:border-[var(--border-hover)] hover:shadow-lg">
+      <div className="bg-white border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000] transition-all overflow-hidden">
+        {/* Accent bar at top */}
+        <div className="h-1.5 w-full" style={{ backgroundColor: accentColor }} />
+
         {/* Product Image */}
-        <div
-          className="relative aspect-square overflow-hidden cursor-pointer"
-          onClick={() => onClick?.(product)}
-        >
+        <Link href={productUrl} className="relative aspect-square overflow-hidden block">
           {product.image ? (
             <Image
               src={product.image.src}
@@ -78,45 +116,59 @@ function ProductCard({
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
-            <div className="w-full h-full bg-[var(--surface-elevated)] flex items-center justify-center">
-              <span className="text-[var(--foreground-muted)] text-xs">No image</span>
+            <div
+              className="w-full h-full flex items-center justify-center"
+              style={{ backgroundColor: colors.gray }}
+            >
+              <span className="text-xs" style={{ color: "rgba(0,0,0,0.5)" }}>
+                No image
+              </span>
             </div>
           )}
 
           {/* Out of Stock Badge */}
           {isOutOfStock && (
             <div className="absolute top-2 left-2">
-              <span className="px-2 py-1 text-xs font-semibold uppercase tracking-wide bg-[var(--foreground-muted)] text-white rounded">
-                Out of Stock
-              </span>
+              <div
+                className="px-2 py-1 border-[2px] border-black"
+                style={{ backgroundColor: colors.gray }}
+              >
+                <span className="text-xs font-black uppercase tracking-wider text-black">
+                  Out of Stock
+                </span>
+              </div>
             </div>
           )}
-        </div>
+        </Link>
 
         {/* Product Details */}
-        <div className="p-3">
-          <h3
-            className="text-sm font-medium mb-2 cursor-pointer hover:text-[var(--accent-cyan)] transition-colors line-clamp-2"
-            onClick={() => onClick?.(product)}
-          >
-            {product.name}
-          </h3>
+        <div className="p-3 border-t-[3px] border-black">
+          <Link href={productUrl}>
+            <h3 className="text-sm font-black text-black uppercase tracking-tight mb-2 hover:opacity-70 transition-opacity line-clamp-2">
+              {product.name}
+            </h3>
+          </Link>
 
           <div className="flex items-center justify-between">
-            <span className="text-base font-bold text-gradient">
-              {typeof product.price === "number" ? `$${product.price}` : product.price}
-            </span>
+            <div
+              className="inline-block px-2 py-0.5 border-[2px] border-black"
+              style={{ backgroundColor: colors.yellow }}
+            >
+              <span className="text-base font-black text-black">
+                {typeof product.price === "number" ? `$${product.price}` : product.price}
+              </span>
+            </div>
 
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
               onClick={(e) => {
                 e.stopPropagation();
                 onAddToCart?.(product._id);
               }}
+              className="w-8 h-8 flex items-center justify-center border-[2px] border-black shadow-[2px_2px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#000] transition-all"
+              style={{ backgroundColor: colors.cyan }}
             >
-              <ShoppingCartIcon className="w-4 h-4" />
-            </Button>
+              <ShoppingCartIcon className="w-4 h-4 text-black" />
+            </button>
           </div>
         </div>
       </div>
@@ -124,18 +176,23 @@ function ProductCard({
   );
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// MAIN COMPONENT
+// ═══════════════════════════════════════════════════════════════════════════
+
 export function RecentlyViewed({
   heading = "Recently Viewed",
   maxItems = 10,
   storageKey = "recently_viewed_products",
   spacing = "md",
   backgroundColor,
-  onProductClick,
   onAddToCart,
 }: RecentlyViewedProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [scrollPosition, setScrollPosition] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const isDarkBackground = backgroundColor === "dark";
 
   const spacingMap = {
     sm: "py-8 px-4",
@@ -165,10 +222,7 @@ export function RecentlyViewed({
     const newPosition =
       direction === "left"
         ? Math.max(0, scrollPosition - scrollAmount)
-        : Math.min(
-            container.scrollWidth - container.clientWidth,
-            scrollPosition + scrollAmount
-          );
+        : Math.min(container.scrollWidth - container.clientWidth, scrollPosition + scrollAmount);
 
     container.scrollTo({ left: newPosition, behavior: "smooth" });
     setScrollPosition(newPosition);
@@ -197,32 +251,40 @@ export function RecentlyViewed({
   }
 
   return (
-    <section
-      className={`section ${spacingMap[spacing]}`}
-      style={getBackgroundStyle(backgroundColor)}
-    >
+    <section className={`${spacingMap[spacing]}`} style={getBackgroundStyle(backgroundColor)}>
       <div className="container mx-auto">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="heading-lg">{heading}</h2>
+          <div className="flex items-center gap-4 flex-1">
+            <h2
+              className="text-2xl md:text-3xl font-black uppercase tracking-tight"
+              style={{ color: isDarkBackground ? colors.white : colors.black }}
+            >
+              {heading}
+            </h2>
+            <div
+              className="flex-1 h-1 border-[2px] border-black hidden md:block"
+              style={{ backgroundColor: colors.coral }}
+            />
+          </div>
 
           {/* Navigation Arrows */}
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
+            <button
               onClick={() => scroll("left")}
               disabled={!canScrollLeft}
+              className="w-9 h-9 flex items-center justify-center border-[2px] border-black shadow-[2px_2px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#000] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[2px_2px_0_0_#000]"
+              style={{ backgroundColor: colors.white }}
             >
-              <ArrowLeftIcon className="w-4 h-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
+              <ArrowLeftIcon className="w-4 h-4 text-black" />
+            </button>
+            <button
               onClick={() => scroll("right")}
               disabled={!canScrollRight}
+              className="w-9 h-9 flex items-center justify-center border-[2px] border-black shadow-[2px_2px_0_0_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#000] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[2px_2px_0_0_#000]"
+              style={{ backgroundColor: colors.yellow }}
             >
-              <ArrowRightIcon className="w-4 h-4" />
-            </Button>
+              <ArrowRightIcon className="w-4 h-4 text-black" />
+            </button>
           </div>
         </div>
 
@@ -233,23 +295,15 @@ export function RecentlyViewed({
             className="flex gap-4 overflow-x-auto scrollbar-hide scroll-smooth pb-2"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            {products.map((product) => (
+            {products.map((product, index) => (
               <ProductCard
                 key={product._id}
                 product={product}
+                index={index}
                 onAddToCart={onAddToCart}
-                onClick={onProductClick}
               />
             ))}
           </div>
-
-          {/* Gradient Overlays */}
-          {canScrollLeft && (
-            <div className="hidden md:block absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-[var(--background)] to-transparent pointer-events-none" />
-          )}
-          {canScrollRight && (
-            <div className="hidden md:block absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-[var(--background)] to-transparent pointer-events-none" />
-          )}
         </div>
       </div>
     </section>
@@ -257,7 +311,11 @@ export function RecentlyViewed({
 }
 
 // Utility function to add a product to recently viewed
-export function addToRecentlyViewed(product: Product, storageKey = "recently_viewed_products", maxItems = 10) {
+export function addToRecentlyViewed(
+  product: Product,
+  storageKey = "recently_viewed_products",
+  maxItems = 10
+) {
   try {
     const stored = localStorage.getItem(storageKey);
     const products: Product[] = stored ? JSON.parse(stored) : [];

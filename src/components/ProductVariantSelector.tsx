@@ -172,23 +172,23 @@ export default function ProductVariantSelector({
 
   const canAddToCart = productAvailable && currentVariant?.availableForSale;
 
-  // Price display component to avoid duplication
+  // Price display component - Neobrutalism style
   const PriceDisplay = () => (
     <div className="space-y-1">
       {isOnSale && currentVariant?.compareAtPriceV2 ? (
-        <div className="flex items-baseline gap-3">
-          <span className="text-3xl font-bold text-[var(--accent-red)]">
+        <div className="flex items-baseline gap-3 flex-wrap">
+          <span className="text-4xl font-black text-black">
             {formatPrice(currentVariant.priceV2.amount, currentVariant.priceV2.currencyCode)}
           </span>
-          <span className="text-xl text-[var(--foreground-muted)] line-through">
+          <span className="text-xl font-bold text-gray-400 line-through">
             {formatPrice(currentVariant.compareAtPriceV2.amount, currentVariant.compareAtPriceV2.currencyCode)}
           </span>
-          <span className="px-2 py-0.5 text-xs font-semibold uppercase tracking-wide bg-[var(--accent-red)] text-white rounded">
+          <span className="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-[#FFE566] text-black border-2 border-black shadow-[2px_2px_0_0_#000]">
             Sale
           </span>
         </div>
       ) : (
-        <span className="text-3xl font-bold">
+        <span className="text-4xl font-black text-black">
           {currentVariant && formatPrice(currentVariant.priceV2.amount, currentVariant.priceV2.currencyCode)}
         </span>
       )}
@@ -212,10 +212,12 @@ export default function ProductVariantSelector({
           onClick={handleBuyNow}
           disabled={isBuyingNow}
           className={`
-            w-full px-8 py-4 text-lg font-semibold rounded-full
-            border-2 border-[var(--foreground)] text-[var(--foreground)]
-            hover:bg-[var(--foreground)] hover:text-[var(--background)]
-            transition-all duration-300 active:scale-95
+            w-full px-8 py-4 text-lg font-bold uppercase tracking-wide
+            border-[3px] border-black bg-[#00D4FF] text-black
+            shadow-[4px_4px_0_0_#000]
+            hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#000]
+            active:translate-x-[0px] active:translate-y-[0px] active:shadow-[2px_2px_0_0_#000]
+            transition-all duration-150
             disabled:opacity-50 disabled:cursor-not-allowed
             flex items-center justify-center gap-2
           `}
@@ -271,13 +273,13 @@ export default function ProductVariantSelector({
     <div className="space-y-6">
       <PriceDisplay />
 
-      {/* Variant Options */}
+      {/* Variant Options - Neobrutalism */}
       {options.map((option) => (
         <div key={option.id} className="space-y-3">
-          <label className="block text-sm font-medium">
-            {option.name}: <span className="text-[var(--foreground-muted)]">{selectedOptions[option.name]}</span>
+          <label className="block text-sm font-bold uppercase tracking-wide">
+            {option.name}: <span className="text-black font-extrabold">{selectedOptions[option.name]}</span>
           </label>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             {option.values.map((value) => {
               const isSelected = selectedOptions[option.name] === value;
               return (
@@ -285,10 +287,10 @@ export default function ProductVariantSelector({
                   key={value}
                   onClick={() => handleOptionChange(option.name, value)}
                   className={`
-                    px-4 py-2 text-sm font-medium rounded-lg border-2 transition-all
+                    px-5 py-2.5 text-sm font-bold border-[3px] border-black transition-all duration-150
                     ${isSelected
-                      ? "border-[var(--accent-violet)] bg-[var(--accent-violet)]/10 text-[var(--accent-violet)]"
-                      : "border-[var(--border)] hover:border-[var(--foreground-muted)]"
+                      ? "bg-[#FFE566] shadow-[3px_3px_0_0_#000] translate-x-[-1px] translate-y-[-1px]"
+                      : "bg-white shadow-[2px_2px_0_0_#000] hover:bg-[#00D4FF] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#000]"
                     }
                   `}
                 >
