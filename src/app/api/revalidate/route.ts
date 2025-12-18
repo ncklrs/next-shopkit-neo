@@ -3,10 +3,22 @@ import { type NextRequest, NextResponse } from "next/server";
 import { parseBody } from "next-sanity/webhook";
 
 // Sanity document types and their cache tags
+// When a document is updated in Sanity, these tags will be invalidated
 const TAG_MAP: Record<string, string[]> = {
+  // Content pages
   page: ["pages"],
   post: ["posts"],
+
+  // Settings (affect site-wide behavior)
   siteSettings: ["site-settings", "pages"], // Site settings affect all pages
+  shopSettings: ["shop-settings"],
+
+  // Commerce (Sanity product/collection overrides)
+  product: ["products", "product-handles"],
+  collection: ["collections", "collection-handles"],
+
+  // Engagement features (popups, banners, CTAs)
+  engagement: ["engagement", "homepage-engagement", "blog-engagement"],
 };
 
 export async function POST(req: NextRequest) {
@@ -16,6 +28,7 @@ export async function POST(req: NextRequest) {
       _type: string;
       _id: string;
       slug?: { current: string };
+      handle?: string; // For product/collection documents
     }>(req, process.env.SANITY_WEBHOOK_SECRET);
 
     // Verify webhook signature in production
@@ -34,11 +47,21 @@ export async function POST(req: NextRequest) {
     }
 
     // Get the tags to revalidate based on document type
-    const tagsToRevalidate = TAG_MAP[body._type] || [];
+    // Use spread to avoid mutating the original array
+    const tagsToRevalidate = [...(TAG_MAP[body._type] || [])];
 
     // If it's a specific page/post, also revalidate by slug
     if (body.slug?.current) {
       tagsToRevalidate.push(`slug:${body.slug.current}`);
+    }
+
+    // For products/collections, also revalidate by handle for granular invalidation
+    if (body.handle) {
+      if (body._type === "product") {
+        tagsToRevalidate.push(`product:${body.handle}`);
+      } else if (body._type === "collection") {
+        tagsToRevalidate.push(`collection:${body.handle}`);
+      }
     }
 
     // Also add the document ID as a tag for granular invalidation

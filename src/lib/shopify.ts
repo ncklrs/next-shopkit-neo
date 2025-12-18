@@ -266,6 +266,7 @@ export const getProductByHandle = cache(async (handle: string): Promise<ShopifyP
 });
 
 // Get all product handles (for generateStaticParams)
+// Uses force-cache with tags since this is primarily called at build time
 export async function getAllProductHandles(): Promise<string[]> {
   const query = `
     query GetAllProductHandles {
@@ -283,7 +284,8 @@ export async function getAllProductHandles(): Promise<string[]> {
     products: { edges: Array<{ node: { handle: string } }> };
   }>({
     query,
-    cache: 'no-store',
+    cache: 'force-cache',
+    tags: ['products', 'product-handles'],
   });
 
   return response.products.edges.map((edge) => edge.node.handle);
@@ -361,6 +363,7 @@ export const getCollectionByHandle = cache(async (handle: string): Promise<Shopi
 });
 
 // Get all collection handles (for generateStaticParams)
+// Uses force-cache with tags since this is primarily called at build time
 export async function getAllCollectionHandles(): Promise<string[]> {
   const query = `
     query GetAllCollectionHandles {
@@ -378,7 +381,8 @@ export async function getAllCollectionHandles(): Promise<string[]> {
     collections: { edges: Array<{ node: { handle: string } }> };
   }>({
     query,
-    cache: 'no-store',
+    cache: 'force-cache',
+    tags: ['collections', 'collection-handles'],
   });
 
   return response.collections.edges.map((edge) => edge.node.handle);

@@ -11,6 +11,7 @@
  * - Reduced boilerplate in pages
  */
 
+import { cache } from "react";
 import { sanityFetch, client } from "../lib/client";
 import {
   homepageQuery,
@@ -220,23 +221,26 @@ export async function getAllPageSlugs(): Promise<string[]> {
 
 /**
  * Fetch complete site settings
+ * Wrapped with cache() to deduplicate requests within a single render pass
+ * (e.g., when called from both layout and page components)
  */
-export async function getSiteSettings(): Promise<SiteSettings | null> {
+export const getSiteSettings = cache(async (): Promise<SiteSettings | null> => {
   return sanityFetch<SiteSettings | null>({
     query: siteSettingsQuery,
     tags: ["site-settings"],
   });
-}
+});
 
 /**
  * Fetch shop settings for product display configuration
+ * Wrapped with cache() to deduplicate requests within a single render pass
  */
-export async function getShopSettings(): Promise<ShopSettings | null> {
+export const getShopSettings = cache(async (): Promise<ShopSettings | null> => {
   return sanityFetch<ShopSettings | null>({
     query: shopSettingsQuery,
     tags: ["shop-settings"],
   });
-}
+});
 
 /**
  * Fetch handles of products marked as hidden in Sanity
